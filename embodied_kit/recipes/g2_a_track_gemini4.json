@@ -1,0 +1,12 @@
+{
+ "_doc": "现有 A 轨（主榜）：Agent2Act 逐步决策 + g2 原子技能，Gemini 4 Argon。评测入口 = maxinsights_sim_self TRACK=A，A2A_CFG=g2crsb90d_gemini4argon_skill.json",
+ "name": "g2_a_track_gemini4",
+ "description": "G2 skill track: Agent2Act picks atomic skills each decision, Gemini 4 Argon",
+ "runtime": "step_policy",
+ "robot": "g2_crsb_90d",
+ "tools": ["g2.*"],
+ "skills": ["g2/robot-interface"],
+ "model": {"provider": "gemini", "name": "gemini-4-argon"},
+ "agent2act_config": "configs/agent2act/g2crsb90d_gemini4argon_skill.json",
+ "learning": {}
+}

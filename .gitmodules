@@ -1,0 +1,3 @@
+[submodule "g2_agent"]
+	path = g2_agent
+	url = git@github.com:yelin2026/g2_agent.git

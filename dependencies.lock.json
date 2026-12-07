@@ -1,0 +1,15 @@
+{
+ "rax": {
+  "url": "https://github.com/robot-agent-exploration/rax.git",
+  "commit": "16e75db0d0258a4870935d0c4b2402ab618db11d",
+  "vendored": [
+   "agent_skills/task",
+   "agent_skills/coordination",
+   "agent_skills/perception/common",
+   "agent_skills/auto-research",
+   "agent_blocks"
+  ],
+  "to": "embodied_kit/knowledge/skills/rax",
+  "license": "Apache-2.0 (third_party/rax)"
+ }
+}

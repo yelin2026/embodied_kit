@@ -1,0 +1,19 @@
+{
+ "_doc": "v1（计划中）：rax 式编码 agent 在 G2 上探索、写控制器，经准入测试后上架。技能 = g2 robot-interface + rax 通用技能",
+ "name": "rax_code_mode_g2",
+ "description": "RAX-style coding agent on G2: explore with atomic skills, distil a controller, admit it through the gate",
+ "runtime": "coding_agent",
+ "robot": "g2_crsb_90d",
+ "tools": ["g2.*"],
+ "skills": [
+  "g2/robot-interface",
+  "rax/task/manual-robot-control",
+  "rax/task/experience-memory",
+  "rax/perception/common/wrist-camera-inspection",
+  "rax/auto-research/autonomous-control",
+  "rax/auto-research/gemini"
+ ],
+ "model": {"provider": "anthropic", "name": "claude-opus-5-5", "cli": "claude-code"},
+ "agent2act_config": "",
+ "learning": {"gate": "learning/gate.py GatePolicy()", "promote_to": "knowledge/code_skills"}
+}

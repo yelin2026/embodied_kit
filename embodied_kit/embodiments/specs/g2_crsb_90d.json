@@ -1,0 +1,329 @@
+{
+ "name": "g2_crsb_90d",
+ "display_name": "智元 G2（G2_crsB_90D 移动版，双臂 + 平行夹爪）",
+ "control_hz": 30.0,
+ "joints": [
+  {
+   "name": "idx21_arm_l_joint1",
+   "type": "revolute",
+   "lower": -3.0718,
+   "upper": 3.0718,
+   "velocity": 3.3,
+   "effort": 110.0
+  },
+  {
+   "name": "idx22_arm_l_joint2",
+   "type": "revolute",
+   "lower": -2.0595,
+   "upper": 2.0595,
+   "velocity": 3.3,
+   "effort": 110.0
+  },
+  {
+   "name": "idx23_arm_l_joint3",
+   "type": "revolute",
+   "lower": -3.0718,
+   "upper": 3.0718,
+   "velocity": 5.0,
+   "effort": 70.0
+  },
+  {
+   "name": "idx24_arm_l_joint4",
+   "type": "revolute",
+   "lower": -2.4959,
+   "upper": 1.0123,
+   "velocity": 5.0,
+   "effort": 70.0
+  },
+  {
+   "name": "idx25_arm_l_joint5",
+   "type": "revolute",
+   "lower": -3.0718,
+   "upper": 3.0718,
+   "velocity": 5.0,
+   "effort": 19.0
+  },
+  {
+   "name": "idx26_arm_l_joint6",
+   "type": "revolute",
+   "lower": -1.0123,
+   "upper": 1.0123,
+   "velocity": 5.0,
+   "effort": 19.0
+  },
+  {
+   "name": "idx27_arm_l_joint7",
+   "type": "revolute",
+   "lower": -1.5359,
+   "upper": 1.5359,
+   "velocity": 5.0,
+   "effort": 19.0
+  },
+  {
+   "name": "idx61_arm_r_joint1",
+   "type": "revolute",
+   "lower": -3.0718,
+   "upper": 3.0718,
+   "velocity": 3.3,
+   "effort": 110.0
+  },
+  {
+   "name": "idx62_arm_r_joint2",
+   "type": "revolute",
+   "lower": -2.0595,
+   "upper": 2.0595,
+   "velocity": 3.3,
+   "effort": 110.0
+  },
+  {
+   "name": "idx63_arm_r_joint3",
+   "type": "revolute",
+   "lower": -3.0718,
+   "upper": 3.0718,
+   "velocity": 5.0,
+   "effort": 70.0
+  },
+  {
+   "name": "idx64_arm_r_joint4",
+   "type": "revolute",
+   "lower": -2.4959,
+   "upper": 1.0123,
+   "velocity": 5.0,
+   "effort": 70.0
+  },
+  {
+   "name": "idx65_arm_r_joint5",
+   "type": "revolute",
+   "lower": -3.0718,
+   "upper": 3.0718,
+   "velocity": 5.0,
+   "effort": 19.0
+  },
+  {
+   "name": "idx66_arm_r_joint6",
+   "type": "revolute",
+   "lower": -1.0123,
+   "upper": 1.0123,
+   "velocity": 5.0,
+   "effort": 19.0
+  },
+  {
+   "name": "idx67_arm_r_joint7",
+   "type": "revolute",
+   "lower": -1.5359,
+   "upper": 1.5359,
+   "velocity": 5.0,
+   "effort": 19.0
+  },
+  {
+   "name": "idx01_body_joint1",
+   "type": "revolute",
+   "lower": -1.0822,
+   "upper": 0.0001,
+   "velocity": 1.21,
+   "effort": 50.0
+  },
+  {
+   "name": "idx02_body_joint2",
+   "type": "revolute",
+   "lower": -0.0001,
+   "upper": 2.653,
+   "velocity": 1.21,
+   "effort": 50.0
+  },
+  {
+   "name": "idx03_body_joint3",
+   "type": "revolute",
+   "lower": -1.907,
+   "upper": 1.039,
+   "velocity": 1.21,
+   "effort": 50.0
+  },
+  {
+   "name": "idx04_body_joint4",
+   "type": "revolute",
+   "lower": -0.4364,
+   "upper": 0.4364,
+   "velocity": 1.21,
+   "effort": 50.0
+  },
+  {
+   "name": "idx05_body_joint5",
+   "type": "revolute",
+   "lower": -3.0456,
+   "upper": 3.0456,
+   "velocity": 1.21,
+   "effort": 50.0
+  },
+  {
+   "name": "idx11_head_joint1",
+   "type": "revolute",
+   "lower": -0.781,
+   "upper": 0.781,
+   "velocity": 2.5,
+   "effort": 50.0
+  },
+  {
+   "name": "idx12_head_joint2",
+   "type": "revolute",
+   "lower": -0.151,
+   "upper": 0.151,
+   "velocity": 2.5,
+   "effort": 50.0
+  },
+  {
+   "name": "idx13_head_joint3",
+   "type": "revolute",
+   "lower": -0.0181,
+   "upper": 0.5231,
+   "velocity": 2.5,
+   "effort": 50.0
+  }
+ ],
+ "parts": [
+  {
+   "name": "left_arm",
+   "kind": "arm",
+   "joints": [
+    "idx21_arm_l_joint1",
+    "idx22_arm_l_joint2",
+    "idx23_arm_l_joint3",
+    "idx24_arm_l_joint4",
+    "idx25_arm_l_joint5",
+    "idx26_arm_l_joint6",
+    "idx27_arm_l_joint7"
+   ],
+   "granularity": [
+    "joint",
+    "semantic"
+   ],
+   "semantic_commands": [
+    "eef_pose"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "right_arm",
+   "kind": "arm",
+   "joints": [
+    "idx61_arm_r_joint1",
+    "idx62_arm_r_joint2",
+    "idx63_arm_r_joint3",
+    "idx64_arm_r_joint4",
+    "idx65_arm_r_joint5",
+    "idx66_arm_r_joint6",
+    "idx67_arm_r_joint7"
+   ],
+   "granularity": [
+    "joint",
+    "semantic"
+   ],
+   "semantic_commands": [
+    "eef_pose"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "left_gripper",
+   "kind": "gripper",
+   "joints": [],
+   "granularity": [
+    "semantic"
+   ],
+   "semantic_commands": [
+    "open",
+    "close",
+    "closure"
+   ],
+   "notes": "单值驱动：0 全开、-0.91 全合（configs/skills/g2crsb90d.json），统一接口里用 closure 0..1"
+  },
+  {
+   "name": "right_gripper",
+   "kind": "gripper",
+   "joints": [],
+   "granularity": [
+    "semantic"
+   ],
+   "semantic_commands": [
+    "open",
+    "close",
+    "closure"
+   ],
+   "notes": "同 left_gripper"
+  },
+  {
+   "name": "torso",
+   "kind": "torso",
+   "joints": [
+    "idx01_body_joint1",
+    "idx02_body_joint2",
+    "idx03_body_joint3",
+    "idx04_body_joint4",
+    "idx05_body_joint5"
+   ],
+   "granularity": [
+    "joint",
+    "semantic"
+   ],
+   "semantic_commands": [
+    "posture",
+    "look_at"
+   ],
+   "notes": "腰 / 躯干升降与俯仰；set_posture、look_at 技能走语义级"
+  },
+  {
+   "name": "head",
+   "kind": "head",
+   "joints": [
+    "idx11_head_joint1",
+    "idx12_head_joint2",
+    "idx13_head_joint3"
+   ],
+   "granularity": [
+    "joint"
+   ],
+   "semantic_commands": [],
+   "notes": ""
+  },
+  {
+   "name": "base",
+   "kind": "base",
+   "joints": [],
+   "granularity": [
+    "semantic"
+   ],
+   "semantic_commands": [
+    "velocity",
+    "delta",
+    "goal"
+   ],
+   "notes": "四轮底盘；评测里按 POSE_DELTA 分步移动（navigation/），agent 不直接给轮速"
+  }
+ ],
+ "cameras": [
+  {
+   "name": "head",
+   "width": null,
+   "height": null,
+   "mount": "head"
+  },
+  {
+   "name": "hand_left",
+   "width": null,
+   "height": null,
+   "mount": "left wrist"
+  },
+  {
+   "name": "hand_right",
+   "width": null,
+   "height": null,
+   "mount": "right wrist"
+  }
+ ],
+ "max_action_rows": null,
+ "source": {
+  "urdf": "genie_sim_maxinsights/source/geniesim_benchmark/src/geniesim_benchmark/app/robot_cfg/G2_crsB_90D/G2_crsB_90D.urdf",
+  "urdf_sha256": "168d201bac93227fc5de1947c2247bb5aaedd5cd8d70c77db24f157b6fb61287",
+  "generator": "scripts/extract_robot_spec.py"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "_doc": "v2（计划中）：Gemini-4 做高层规划与进度判断，下层是 g2 原子技能；VLA 工具过准入后才加入 tools",
+ "name": "gemini4_hierarchical_g2",
+ "description": "Hierarchical planner-executor on G2: Gemini-4 plans and tracks progress, atomic skills execute",
+ "runtime": "hierarchical",
+ "robot": "g2_crsb_90d",
+ "tools": ["g2.*"],
+ "skills": ["g2/robot-interface"],
+ "model": {"provider": "gemini", "name": "gemini-4", "role": "planner"},
+ "agent2act_config": "",
+ "learning": {}
+}

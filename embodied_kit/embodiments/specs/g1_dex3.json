@@ -1,0 +1,504 @@
+{
+ "name": "g1_dex3",
+ "display_name": "宇树 G1（29 自由度）+ Dex3 灵巧手",
+ "control_hz": 50.0,
+ "joints": [
+  {
+   "name": "left_hip_pitch_joint",
+   "type": "revolute",
+   "lower": -2.5307,
+   "upper": 2.8798,
+   "velocity": 32.0,
+   "effort": 88.0
+  },
+  {
+   "name": "left_hip_roll_joint",
+   "type": "revolute",
+   "lower": -0.5236,
+   "upper": 2.9671,
+   "velocity": 20.0,
+   "effort": 139.0
+  },
+  {
+   "name": "left_hip_yaw_joint",
+   "type": "revolute",
+   "lower": -2.7576,
+   "upper": 2.7576,
+   "velocity": 32.0,
+   "effort": 88.0
+  },
+  {
+   "name": "left_knee_joint",
+   "type": "revolute",
+   "lower": -0.087267,
+   "upper": 2.8798,
+   "velocity": 20.0,
+   "effort": 139.0
+  },
+  {
+   "name": "left_ankle_pitch_joint",
+   "type": "revolute",
+   "lower": -0.87267,
+   "upper": 0.5236,
+   "velocity": 37.0,
+   "effort": 50.0
+  },
+  {
+   "name": "left_ankle_roll_joint",
+   "type": "revolute",
+   "lower": -0.2618,
+   "upper": 0.2618,
+   "velocity": 37.0,
+   "effort": 50.0
+  },
+  {
+   "name": "right_hip_pitch_joint",
+   "type": "revolute",
+   "lower": -2.5307,
+   "upper": 2.8798,
+   "velocity": 32.0,
+   "effort": 88.0
+  },
+  {
+   "name": "right_hip_roll_joint",
+   "type": "revolute",
+   "lower": -2.9671,
+   "upper": 0.5236,
+   "velocity": 20.0,
+   "effort": 139.0
+  },
+  {
+   "name": "right_hip_yaw_joint",
+   "type": "revolute",
+   "lower": -2.7576,
+   "upper": 2.7576,
+   "velocity": 32.0,
+   "effort": 88.0
+  },
+  {
+   "name": "right_knee_joint",
+   "type": "revolute",
+   "lower": -0.087267,
+   "upper": 2.8798,
+   "velocity": 20.0,
+   "effort": 139.0
+  },
+  {
+   "name": "right_ankle_pitch_joint",
+   "type": "revolute",
+   "lower": -0.87267,
+   "upper": 0.5236,
+   "velocity": 37.0,
+   "effort": 50.0
+  },
+  {
+   "name": "right_ankle_roll_joint",
+   "type": "revolute",
+   "lower": -0.2618,
+   "upper": 0.2618,
+   "velocity": 37.0,
+   "effort": 50.0
+  },
+  {
+   "name": "waist_yaw_joint",
+   "type": "revolute",
+   "lower": -2.618,
+   "upper": 2.618,
+   "velocity": 32.0,
+   "effort": 88.0
+  },
+  {
+   "name": "waist_roll_joint",
+   "type": "revolute",
+   "lower": -0.52,
+   "upper": 0.52,
+   "velocity": 37.0,
+   "effort": 50.0
+  },
+  {
+   "name": "waist_pitch_joint",
+   "type": "revolute",
+   "lower": -0.52,
+   "upper": 0.52,
+   "velocity": 37.0,
+   "effort": 50.0
+  },
+  {
+   "name": "left_shoulder_pitch_joint",
+   "type": "revolute",
+   "lower": -3.0892,
+   "upper": 2.6704,
+   "velocity": 37.0,
+   "effort": 25.0
+  },
+  {
+   "name": "left_shoulder_roll_joint",
+   "type": "revolute",
+   "lower": -1.5882,
+   "upper": 2.2515,
+   "velocity": 37.0,
+   "effort": 25.0
+  },
+  {
+   "name": "left_shoulder_yaw_joint",
+   "type": "revolute",
+   "lower": -2.618,
+   "upper": 2.618,
+   "velocity": 37.0,
+   "effort": 25.0
+  },
+  {
+   "name": "left_elbow_joint",
+   "type": "revolute",
+   "lower": -1.0472,
+   "upper": 2.0944,
+   "velocity": 37.0,
+   "effort": 25.0
+  },
+  {
+   "name": "left_wrist_roll_joint",
+   "type": "revolute",
+   "lower": -1.972222054,
+   "upper": 1.972222054,
+   "velocity": 37.0,
+   "effort": 25.0
+  },
+  {
+   "name": "left_wrist_pitch_joint",
+   "type": "revolute",
+   "lower": -1.614429558,
+   "upper": 1.614429558,
+   "velocity": 22.0,
+   "effort": 5.0
+  },
+  {
+   "name": "left_wrist_yaw_joint",
+   "type": "revolute",
+   "lower": -1.614429558,
+   "upper": 1.614429558,
+   "velocity": 22.0,
+   "effort": 5.0
+  },
+  {
+   "name": "right_shoulder_pitch_joint",
+   "type": "revolute",
+   "lower": -3.0892,
+   "upper": 2.6704,
+   "velocity": 37.0,
+   "effort": 25.0
+  },
+  {
+   "name": "right_shoulder_roll_joint",
+   "type": "revolute",
+   "lower": -2.2515,
+   "upper": 1.5882,
+   "velocity": 37.0,
+   "effort": 25.0
+  },
+  {
+   "name": "right_shoulder_yaw_joint",
+   "type": "revolute",
+   "lower": -2.618,
+   "upper": 2.618,
+   "velocity": 37.0,
+   "effort": 25.0
+  },
+  {
+   "name": "right_elbow_joint",
+   "type": "revolute",
+   "lower": -1.0472,
+   "upper": 2.0944,
+   "velocity": 37.0,
+   "effort": 25.0
+  },
+  {
+   "name": "right_wrist_roll_joint",
+   "type": "revolute",
+   "lower": -1.972222054,
+   "upper": 1.972222054,
+   "velocity": 37.0,
+   "effort": 25.0
+  },
+  {
+   "name": "right_wrist_pitch_joint",
+   "type": "revolute",
+   "lower": -1.614429558,
+   "upper": 1.614429558,
+   "velocity": 22.0,
+   "effort": 5.0
+  },
+  {
+   "name": "right_wrist_yaw_joint",
+   "type": "revolute",
+   "lower": -1.614429558,
+   "upper": 1.614429558,
+   "velocity": 22.0,
+   "effort": 5.0
+  },
+  {
+   "name": "left_hand_thumb_0_joint",
+   "type": "revolute",
+   "lower": -1.04719755,
+   "upper": 1.04719755,
+   "velocity": 6.857,
+   "effort": 2.45
+  },
+  {
+   "name": "left_hand_thumb_1_joint",
+   "type": "revolute",
+   "lower": -0.72431163,
+   "upper": 1.04719755,
+   "velocity": 12.0,
+   "effort": 1.4
+  },
+  {
+   "name": "left_hand_thumb_2_joint",
+   "type": "revolute",
+   "lower": 0.0,
+   "upper": 1.74532925,
+   "velocity": 12.0,
+   "effort": 1.4
+  },
+  {
+   "name": "left_hand_middle_0_joint",
+   "type": "revolute",
+   "lower": -1.57079632,
+   "upper": 0.0,
+   "velocity": 12.0,
+   "effort": 1.4
+  },
+  {
+   "name": "left_hand_middle_1_joint",
+   "type": "revolute",
+   "lower": -1.74532925,
+   "upper": 0.0,
+   "velocity": 12.0,
+   "effort": 1.4
+  },
+  {
+   "name": "left_hand_index_0_joint",
+   "type": "revolute",
+   "lower": -1.57079632,
+   "upper": 0.0,
+   "velocity": 12.0,
+   "effort": 1.4
+  },
+  {
+   "name": "left_hand_index_1_joint",
+   "type": "revolute",
+   "lower": -1.74532925,
+   "upper": 0.0,
+   "velocity": 12.0,
+   "effort": 1.4
+  },
+  {
+   "name": "right_hand_thumb_0_joint",
+   "type": "revolute",
+   "lower": -1.04719755,
+   "upper": 1.04719755,
+   "velocity": 6.857,
+   "effort": 2.45
+  },
+  {
+   "name": "right_hand_thumb_1_joint",
+   "type": "revolute",
+   "lower": -1.04719755,
+   "upper": 0.72431163,
+   "velocity": 12.0,
+   "effort": 1.4
+  },
+  {
+   "name": "right_hand_thumb_2_joint",
+   "type": "revolute",
+   "lower": -1.74532925,
+   "upper": 0.0,
+   "velocity": 12.0,
+   "effort": 1.4
+  },
+  {
+   "name": "right_hand_middle_0_joint",
+   "type": "revolute",
+   "lower": 0.0,
+   "upper": 1.57079632,
+   "velocity": 12.0,
+   "effort": 1.4
+  },
+  {
+   "name": "right_hand_middle_1_joint",
+   "type": "revolute",
+   "lower": 0.0,
+   "upper": 1.74532925,
+   "velocity": 12.0,
+   "effort": 1.4
+  },
+  {
+   "name": "right_hand_index_0_joint",
+   "type": "revolute",
+   "lower": 0.0,
+   "upper": 1.57079632,
+   "velocity": 12.0,
+   "effort": 1.4
+  },
+  {
+   "name": "right_hand_index_1_joint",
+   "type": "revolute",
+   "lower": 0.0,
+   "upper": 1.74532925,
+   "velocity": 12.0,
+   "effort": 1.4
+  }
+ ],
+ "parts": [
+  {
+   "name": "legs",
+   "kind": "legs",
+   "joints": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint"
+   ],
+   "granularity": [
+    "semantic"
+   ],
+   "semantic_commands": [
+    "stand",
+    "walk_to",
+    "squat",
+    "velocity"
+   ],
+   "notes": "步行与平衡由 SONIC 全身控制器负责，agent 不给腿部关节目标"
+  },
+  {
+   "name": "waist",
+   "kind": "waist",
+   "joints": [
+    "waist_yaw_joint",
+    "waist_roll_joint",
+    "waist_pitch_joint"
+   ],
+   "granularity": [
+    "joint",
+    "semantic"
+   ],
+   "semantic_commands": [
+    "posture"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "left_arm",
+   "kind": "arm",
+   "joints": [
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "left_wrist_yaw_joint"
+   ],
+   "granularity": [
+    "joint",
+    "semantic"
+   ],
+   "semantic_commands": [
+    "eef_pose"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "right_arm",
+   "kind": "arm",
+   "joints": [
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+   ],
+   "granularity": [
+    "joint",
+    "semantic"
+   ],
+   "semantic_commands": [
+    "eef_pose"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "left_hand",
+   "kind": "hand",
+   "joints": [
+    "left_hand_thumb_0_joint",
+    "left_hand_thumb_1_joint",
+    "left_hand_thumb_2_joint",
+    "left_hand_middle_0_joint",
+    "left_hand_middle_1_joint",
+    "left_hand_index_0_joint",
+    "left_hand_index_1_joint"
+   ],
+   "granularity": [
+    "joint",
+    "semantic"
+   ],
+   "semantic_commands": [
+    "open",
+    "close",
+    "pinch",
+    "power",
+    "lateral"
+   ],
+   "notes": "Dex3：每只手 7 个转动关节（thumb 0–2、index 0–1、middle 0–1）"
+  },
+  {
+   "name": "right_hand",
+   "kind": "hand",
+   "joints": [
+    "right_hand_thumb_0_joint",
+    "right_hand_thumb_1_joint",
+    "right_hand_thumb_2_joint",
+    "right_hand_middle_0_joint",
+    "right_hand_middle_1_joint",
+    "right_hand_index_0_joint",
+    "right_hand_index_1_joint"
+   ],
+   "granularity": [
+    "joint",
+    "semantic"
+   ],
+   "semantic_commands": [
+    "open",
+    "close",
+    "pinch",
+    "power",
+    "lateral"
+   ],
+   "notes": "同 left_hand"
+  }
+ ],
+ "cameras": [
+  {
+   "name": "cam_front",
+   "width": 640,
+   "height": 480,
+   "mount": "head"
+  }
+ ],
+ "max_action_rows": 100,
+ "source": {
+  "urdf": "rax/RoboDojo/third_party/curobo/curobo/content/assets/robot/g1/g1_29dof_with_hand_rev_1_0.urdf",
+  "urdf_sha256": "83955d22fa1ddb160a5a2315a225213d5325403fc07e13d4686d6bdc5a58127f",
+  "generator": "scripts/extract_robot_spec.py"
+ }
+}

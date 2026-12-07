@@ -1,0 +1,453 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>具身 Agent 开发包架构设计</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 布局：左侧粘性目录 + 单栏正文（~70 字宽）；窄屏时目录收起到正文上方 */
+:root {
+  --bg: #f6f7f9;
+  --paper: #ffffff;
+  --fg: #1b2430;
+  --muted: #5a6575;
+  --line: #d5dbe3;
+  --rule: #e7ebf0;
+  --accent: #1f6fb2;
+  --accent-soft: #e3eef8;
+  --tint: #eef1f5;
+  --good: #217a4b;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161c; --paper: #181d25; --fg: #e3e8ef; --muted: #9aa6b6; --line: #33404f;
+    --rule: #263140; --accent: #6cb0ea; --accent-soft: #1c3247; --tint: #1f2731; --good: #5cc28c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161c; --paper: #181d25; --fg: #e3e8ef; --muted: #9aa6b6; --line: #33404f;
+  --rule: #263140; --accent: #6cb0ea; --accent-soft: #1c3247; --tint: #1f2731; --good: #5cc28c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: 15px; line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 80px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 13px; }
+nav.toc p { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .08em; color: var(--muted); }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: t; }
+nav.toc a { color: var(--muted); text-decoration: none; display: block; padding: 3px 8px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); background: var(--tint); outline: none; }
+main { min-width: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 40px 48px; }
+header.doc h1 { font-size: 30px; line-height: 1.3; margin: 0 0 10px; text-wrap: balance; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.lead { font-size: 16.5px; line-height: 1.8; margin: 0 0 8px; max-width: 46em; }
+section { margin-top: 44px; }
+h2 { font-size: 21px; line-height: 1.4; margin: 0 0 14px; padding-top: 4px; text-wrap: balance; }
+h2 .no { font-family: var(--font-mono); font-size: 14px; color: var(--accent); margin-right: 10px; font-weight: 600; }
+h3 { font-size: 16px; margin: 24px 0 8px; }
+p, li { max-width: 46em; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0 0 12px; padding-left: 1.4em; }
+li { margin: 3px 0; }
+code { font-family: var(--font-mono); font-size: .86em; background: var(--tint); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; background: var(--tint); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0 0 14px; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.table-wrap { overflow-x: auto; margin: 4px 0 16px; border: 1px solid var(--rule); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; line-height: 1.6; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+th { background: var(--tint); font-weight: 700; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 500; }
+.figure { margin: 8px 0 12px; overflow-x: auto; }
+.figure svg { display: block; width: 100%; min-width: 600px; height: auto; font-family: var(--font-body); }
+.caption { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+.decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 18px 0 4px; }
+.decision { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--paper); }
+.decision .k { font-size: 11.5px; letter-spacing: .08em; color: var(--good); font-weight: 700; }
+.decision .v { font-size: 14.5px; font-weight: 700; margin: 2px 0 2px; }
+.decision .d { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 0 0 14px; font-size: 14px; }
+.formula { font-family: var(--font-mono); font-size: 13px; background: var(--tint); border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; overflow-x: auto; white-space: nowrap; }
+a { color: var(--accent); }
+.num { font-variant-numeric: tabular-nums; }
+/* svg 主题色 */
+.s-ink { fill: var(--fg); } .s-mute { fill: var(--muted); }
+.s-box { fill: none; stroke: var(--line); stroke-width: 1.25; }
+.s-hot { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.s-tint { fill: var(--tint); stroke: var(--line); stroke-width: 1.25; }
+.s-dash { fill: none; stroke: var(--line); stroke-width: 1.25; stroke-dasharray: 5 4; }
+.s-edge { stroke: var(--muted); stroke-width: 1.25; fill: none; }
+.s-head { fill: var(--muted); }
+.s-gate { fill: var(--accent); }
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 20px 48px; }
+  nav.toc { position: static; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; }
+  nav.toc ol { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  main { padding: 24px 18px; }
+  header.doc h1 { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="wrap">
+  <nav class="toc" aria-label="目录">
+    <p>目录</p>
+    <ol>
+      <li><a href="#decisions">已定决策</a></li>
+      <li><a href="#principles">1 背景与原则</a></li>
+      <li><a href="#overview">2 总体架构</a></li>
+      <li><a href="#concept">3 技能 = 函数 + 知识</a></li>
+      <li><a href="#layers">4 各层设计</a></li>
+      <li><a href="#action">5 统一动作接口</a></li>
+      <li><a href="#fusion">6 融合策略</a></li>
+      <li><a href="#mapping">7 业界 agent 映射</a></li>
+      <li><a href="#robots">8 多机器人与运控</a></li>
+      <li><a href="#gate">9 准入测试</a></li>
+      <li><a href="#compat">10 兼容评测链</a></li>
+      <li><a href="#repo">11 仓库骨架</a></li>
+      <li><a href="#roadmap">12 路线图</a></li>
+      <li><a href="#risks">13 风险</a></li>
+      <li><a href="#refs">14 参考资料</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="doc">
+      <h1>具身 Agent 开发包架构设计</h1>
+      <div class="meta"><span>版本 v0.2</span><span>2026-12-07</span><span>范围：多机器人、多 agent 的统一开发包</span></div>
+      <p class="lead">开发包是一个新建仓库，把业界多种具身 agent 拆成六层通用零件：机器人与环境、工具、知识与记忆、大脑、学习闭环、评测与数据。逻辑部分做源码融合，模型和仿真器做接口适配。第一个落地对象是 g2_agent 与 rax，并保持 maxinsights_sim_self 与 create_bmk 的调用入口不变。</p>
+      <div class="decisions" id="decisions">
+        <div class="decision"><div class="k">已定 · 仓库</div><div class="v">新建仓库</div><div class="d">g2_agent 的技能与导航迁入；旧入口在同一相对路径保留兼容层。</div></div>
+        <div class="decision"><div class="k">已定 · 动作</div><div class="v">覆盖灵巧手关节级指令</div><div class="d">统一 Action 含 Dex3 等灵巧手的逐关节目标，也提供语义化手部指令。</div></div>
+        <div class="decision"><div class="k">已定 · 规划器</div><div class="v">默认 Gemini-4</div><div class="d">分层规划-执行的高层规划与进度判断默认用 Gemini-4，可在菜谱中替换。</div></div>
+        <div class="decision"><div class="k">已定 · 准入</div><div class="v">仿真 N = 50，真机 N = 20</div><div class="d">成功率与 Wilson 95% 置信下界双判据，细则见第 9 节。</div></div>
+      </div>
+    </header>
+
+    <section id="principles">
+      <h2><span class="no">01</span>背景与设计原则</h2>
+      <p>目标是把业界多种具身 agent 与技能集成到一个开发包，供智元 G2、宇树 G1、松灵、星海图等机器人复用。现有两套代码互补：g2_agent 提供可执行的原子技能，由 Agent2Act 逐步决策调用；rax 提供编码 agent 的知识技能（SKILL.md）、MCP 工具合约，以及"探索 → 编译 → 评测"的生命周期。</p>
+      <ol>
+        <li><strong>统一接口，不合并内容。</strong>函数归工具层，文档归知识层，按层对齐，不互相改写风格。</li>
+        <li><strong>逻辑做源码融合，模型和仿真器做接口适配。</strong>决策循环、技能、记忆、网关、学习闭环只有一份实现；模型权重、闭源 API、仿真器只包一层。</li>
+        <li><strong>agent 等于一份菜谱。</strong>每个具体 agent 是"大脑 + 工具 + 知识 + 是否学习"的组合配置。新论文出来，通常只需加一个工具或一份菜谱。</li>
+        <li><strong>运控不进 agent。</strong>实时控制留在机器人侧；agent 只看到语义化动作和能力描述。</li>
+        <li><strong>能力靠数据上岗。</strong>任何新工具（含 VLA）先过准入测试，按实测成功率决定是否使用。</li>
+        <li><strong>评测口径不破。</strong>技能不读真值，失败只说明失败了什么；旧入口与环境变量保持兼容，成绩按提交号区分版本。</li>
+      </ol>
+    </section>
+
+    <section id="overview">
+      <h2><span class="no">02</span>总体架构</h2>
+      <div class="figure">
+        <svg viewBox="0 0 760 692" role="img" aria-label="六层分工：上层组合 agent，下层统一接口">
+          <defs><marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="s-head"/></marker></defs>
+          <text x="24" y="26" font-size="15" font-weight="700" class="s-ink">六层分工：上层组合 agent，下层统一接口</text>
+          <text x="24" y="46" font-size="11.5" class="s-mute">箭头 = 上层调用下层；高亮 = 最先定稳的接口（L1、L2）</text>
+          <g marker-end="url(#arch-arrow)">
+            <path d="M304 132V152" class="s-edge" marker-end="url(#arch-arrow)"/>
+            <path d="M304 224V244" class="s-edge" marker-end="url(#arch-arrow)"/>
+            <path d="M304 316V336" class="s-edge" marker-end="url(#arch-arrow)"/>
+            <path d="M304 408V428" class="s-edge" marker-end="url(#arch-arrow)"/>
+            <path d="M304 500V520" class="s-edge" marker-end="url(#arch-arrow)"/>
+            <path d="M304 592V612" class="s-edge" marker-end="url(#arch-arrow)"/>
+          </g>
+          <rect x="24" y="60" width="560" height="72" rx="8" class="s-box"/>
+          <text x="40" y="84" font-size="13" font-weight="700" class="s-ink">L6 评测与数据</text>
+          <text x="40" y="100" font-size="11.5" class="s-ink">任务规格 · 探索 / 保留布局划分 · 判定 · 轨迹 · 五层报告 · 版本</text>
+          <text x="40" y="116" font-size="11.5" class="s-mute">create_bmk 生成布局，sim_self 判定；经 compat 旧入口调用开发包</text>
+          <rect x="24" y="152" width="560" height="72" rx="8" class="s-box"/>
+          <text x="40" y="176" font-size="13" font-weight="700" class="s-ink">L5 学习闭环</text>
+          <text x="40" y="192" font-size="11.5" class="s-ink">探索 → 提炼（技能文档 / 代码 / 记忆 / 训练数据）→ 准入测试 → 上架</text>
+          <text x="40" y="208" font-size="11.5" class="s-mute">来源：RAX、ASPIRE、RPG、π*0.6 RECAP</text>
+          <rect x="24" y="244" width="560" height="72" rx="8" class="s-box"/>
+          <text x="40" y="268" font-size="13" font-weight="700" class="s-ink">L4 大脑（运行方式）</text>
+          <text x="40" y="284" font-size="11.5" class="s-ink">逐步决策 · 分层规划-执行（默认 Gemini-4）· 编码 agent · 冻结控制器 · 纯 VLA</text>
+          <text x="40" y="300" font-size="11.5" class="s-mute">统一入口 run_episode(session, task, tools, knowledge)，由菜谱选择</text>
+          <rect x="24" y="336" width="560" height="72" rx="8" class="s-box"/>
+          <text x="40" y="360" font-size="13" font-weight="700" class="s-ink">L3 知识与记忆</text>
+          <text x="40" y="376" font-size="11.5" class="s-ink">SKILL.md 分层技能 · 经验 TIPS · 代码技能库 · 空间记忆 / 场景图</text>
+          <text x="40" y="392" font-size="11.5" class="s-mute">来源：rax agent_skills、Voyager、REFLECT</text>
+          <rect x="24" y="428" width="560" height="72" rx="8" class="s-hot"/>
+          <text x="40" y="452" font-size="13" font-weight="700" class="s-ink">L2 工具 + 网关</text>
+          <text x="40" y="468" font-size="11.5" class="s-ink">感知 · 动作原语（g2 atoms）· 导航 · 规划求解 · VLA 执行器 · 预览</text>
+          <text x="40" y="484" font-size="11.5" class="s-mute">统一 ToolSpec，可暴露为 MCP；网关负责白名单 · 去真值 · 预算 · 日志</text>
+          <rect x="24" y="520" width="560" height="72" rx="8" class="s-hot"/>
+          <text x="40" y="544" font-size="13" font-weight="700" class="s-ink">L1 机器人与环境</text>
+          <text x="40" y="560" font-size="11.5" class="s-ink">RobotSpec · Observation · Action（含灵巧手关节级）· 本体适配器</text>
+          <text x="40" y="576" font-size="11.5" class="s-mute">EnvAdapter：genie sim · RoboDojo · BEHAVIOR · HumanoidArena · 真机；拉 / 推桥</text>
+          <rect x="600" y="60" width="136" height="532" rx="8" class="s-tint"/>
+          <text x="668" y="84" text-anchor="middle" font-size="13" font-weight="700" class="s-ink">横切能力</text>
+          <text x="616" y="116" font-size="11.5" class="s-ink">轨迹 / 遥测格式</text>
+          <text x="616" y="140" font-size="11.5" class="s-ink">沙箱</text>
+          <text x="616" y="164" font-size="11.5" class="s-ink">真值隔离</text>
+          <text x="616" y="188" font-size="11.5" class="s-ink">动作限幅</text>
+          <text x="616" y="212" font-size="11.5" class="s-ink">模型提供方抽象</text>
+          <text x="616" y="236" font-size="11.5" class="s-ink">注册表与配置</text>
+          <rect x="24" y="612" width="712" height="56" rx="8" class="s-dash"/>
+          <text x="40" y="636" font-size="13" font-weight="700" class="s-ink">机器人侧与外部服务（不进 agent）</text>
+          <text x="40" y="652" font-size="11.5" class="s-mute">运控（SONIC、厂商 SDK）· 仿真器进程 · 外部模型服务（VLA、Gemini），只经 L1 / L2 适配器接入</text>
+        </svg>
+      </div>
+      <p class="caption">上三层（评测、学习、大脑）决定 agent 是什么，下三层（知识、工具、机器人与环境）决定它能用什么。一个新 agent 通常只是 L4 的一份菜谱，加上 L2 的几个工具。</p>
+    </section>
+
+    <section id="concept">
+      <h2><span class="no">03</span>核心概念：技能 = 可执行函数 + 知识文档</h2>
+      <p>两边风格看似不一致，是因为拿 g2 的工具层去比 rax 的知识层。按层对照，两边是一一对应的。开发包沿用业界 Agent Skills 的约定：可执行能力以工具（MCP）暴露，知识以 SKILL.md 文件夹组织（说明 + references + 可选 scripts）。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>层</th><th>g2_agent</th><th>rax</th></tr></thead>
+        <tbody>
+          <tr><td>工具（可执行函数）</td><td><code>skills/atoms.py</code> 的 19 个原子技能、<code>navigation/</code></td><td>各后端的 MCP 机器人工具（关节步进、free_space_move、pixel_to_position 等）</td></tr>
+          <tr><td>知识（何时用、怎么组合、失败怎么办）</td><td><code>skills/instructions.py</code> 中写死的提示词</td><td><code>agent_skills/**/SKILL.md</code>，按层叠加、Jinja 渲染</td></tr>
+          <tr><td>运行方式</td><td>Agent2Act：每次决策挑一串原子技能</td><td>Claude Code / Codex：探索、写代码、冻结控制器</td></tr>
+          <tr><td>评测适配</td><td>genie sim 推理协议、文件约定、评测插件</td><td>自带 supervisor、gateway、formal</td></tr>
+        </tbody>
+      </table></div>
+      <p>对齐只需两件事：给原子技能加统一工具规格；把 <code>instructions.py</code> 的文字迁为 <code>skills/g2/robot-interface/SKILL.md</code>，由运行时渲染进提示词，让知识只有一个来源。</p>
+    </section>
+
+    <section id="layers">
+      <h2><span class="no">04</span>各层设计要点</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>层</th><th>职责</th><th>关键设计</th><th>主要来源</th></tr></thead>
+        <tbody>
+          <tr><td>L1 机器人与环境</td><td>统一描述机器人、观测、动作，接入仿真与真机</td><td>RobotSpec、Observation、Action（第 5 节）、EnvAdapter；仿真与真机同一接口；拉/推桥用动作队列衔接"仿真来要动作"与"agent 主动调工具"</td><td>rax services/simulator、g2 a2a_skill_serve、sim_self agent_server.py</td></tr>
+          <tr><td>L2 工具</td><td>可执行能力，统一规格，可直接暴露为 MCP</td><td>ToolSpec（名字、JSON schema、结果与失败格式）；网关负责白名单、去真值、预算、日志；类别：感知、动作原语、导航、规划求解、VLA 执行器、预览</td><td>g2 atoms + navigation、rax mcp_contract + gateway、cuRobo</td></tr>
+          <tr><td>L3 知识与记忆</td><td>技能文档、经验、代码技能库、空间记忆</td><td>SKILL.md 带元数据（适用机器人、适用运行方式）；分层叠加 + Jinja 渲染；validator + golden 测试；记忆含 TIPS、失败总结、场景图</td><td>rax agent_skills + workspace 生成器、Voyager / ASPIRE、REFLECT</td></tr>
+          <tr><td>L4 大脑</td><td>决定下一步做什么</td><td>统一入口 <code>run_episode(session, task, tools, knowledge)</code>；五种运行方式：逐步决策、分层规划-执行（默认 Gemini-4）、编码 agent、冻结控制器、纯 VLA</td><td>Agent2Act、rax harness、Gemini Robotics 式规划器</td></tr>
+          <tr><td>L5 学习闭环</td><td>把经验变成可复用能力</td><td>探索 → 提炼（技能文档 / 代码 / 记忆 / 训练数据）→ 准入测试 → 上架，带版本号</td><td>RAX register/rehearse/submit、ASPIRE、RPG、π*0.6 RECAP</td></tr>
+          <tr><td>L6 评测与数据</td><td>任务、布局、判定、报告</td><td>探索布局与保留布局分开；统一轨迹格式；成绩按开发包提交号与配置名区分</td><td>create_bmk（布局生成）、sim_self（判定、五层报告）</td></tr>
+        </tbody>
+      </table></div>
+      <p>横切能力：统一轨迹 / 遥测格式；安全（沙箱、真值隔离、动作限幅）；模型提供方抽象（Gemini、Claude、OpenAI、本地模型）；注册表与配置。</p>
+    </section>
+
+    <section id="action">
+      <h2><span class="no">05</span>统一动作接口（含灵巧手关节级）</h2>
+      <p>Action 是 L1 的核心数据格式，各运行方式、工具和本体适配器都只认它。动作按部件组合，一次可以同时给出手臂、手、底盘的指令；每个部件可选"关节级"或"语义级"两种粒度，由 RobotSpec 声明该机器人支持哪些。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>部件</th><th>关节级</th><th>语义级</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>手臂</td><td>关节位置目标（逐关节，带时间戳的动作块）</td><td>末端位姿（绝对 / 增量，base_link 系）</td><td>动作块长度与控制频率由 RobotSpec 给出</td></tr>
+          <tr><td>灵巧手（Dex3 等）</td><td>逐关节位置目标，可选力 / 刚度上限；关节名与顺序来自 RobotSpec</td><td>开 / 合、预设手势（捏、握、侧捏），带力度档位</td><td>Dex3 每只手 7 个关节；关节级供冻结控制器、编码 agent 生成的代码与 VLA 使用</td></tr>
+          <tr><td>平行夹爪 / Dex1</td><td>开合宽度</td><td>开 / 合，力度档位</td><td>G2 平行夹爪闭合阈值由资产合约给出</td></tr>
+          <tr><td>底盘 / 腿</td><td>轮速或速度指令</td><td>目标位姿、相对位移、站立 / 下蹲等姿态预设</td><td>人形步行由适配层调用 SONIC 等运控，agent 不碰步态参数</td></tr>
+          <tr><td>腰 / 躯干 / 升降</td><td>关节位置</td><td>姿态预设</td><td>G2 腰、星海图 R1 升降躯干</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note">逐步决策的 LLM 默认只看到语义级手部指令和手部原子技能；关节级指令开放给工具、代码技能和 VLA 适配器。所有关节级指令都经 L2 本体适配层做关节限位、速度与力限幅后才下发。</div>
+    </section>
+
+    <section id="fusion">
+      <h2><span class="no">06</span>融合策略</h2>
+      <p>采用组件级适配：先把每个 agent 拆成零件，逻辑零件做源码融合，只有模型与仿真器这类叶子零件包一层，再把不同来源的零件拼进同一个回合。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>做法</th><th>含义</th><th>是否融合</th><th>用在哪里</th></tr></thead>
+        <tbody>
+          <tr><td>整机调用</td><td>各 agent 当黑盒，按任务选一个跑</td><td>否，只是启动器合集</td><td>不采用</td></tr>
+          <tr><td>组件级适配</td><td>叶子零件包一层，按统一格式与其他零件协作</td><td>是，零件之间融合</td><td>VLA（π、GR00T、GO-2）、Gemini 等模型 API、各仿真器、Agent2Act</td></tr>
+          <tr><td>源码融合</td><td>迁入开发包，按统一接口改写</td><td>是，代码层融合</td><td>决策循环、技能与技能文档、记忆、网关与沙箱、拉/推桥、学习闭环、g2 原子技能</td></tr>
+        </tbody>
+      </table></div>
+      <h3>叶子零件只包一层的原因</h3>
+      <ul>
+        <li>内部是权重而非逻辑，"内部融合"等于重新训练模型。</li>
+        <li>多数闭源，只有 API（Gemini、Pi API、Helix 02）。</li>
+        <li>依赖冲突：Isaac Sim 5.1 与 6.1、python3.10 与 3.12、cuRobo 与 warp 的 libcuda 冲突，分进程更稳。</li>
+        <li>上游迭代快（π0.5 → 0.7），复制就等于 fork。</li>
+        <li>下层可替换，才能在同一批 BMK 上做对比实验。</li>
+      </ul>
+      <h3>迁入源码的判据</h3>
+      <p>满足大部分即迁入：是逻辑而非权重；需要修改或处在核心路径（原子技能、真值隔离、网关、拉/推桥）；代码量小且稳定；许可证允许（rax 为 Apache-2.0，需保留 NOTICE）；依赖与主环境兼容。先适配跑通，确认需要深改后再迁入。</p>
+      <p>适配器分两档：基础档只提供 <code>execute(instruction) → actions</code>；深度档额外暴露模型内部信号（子任务文本、置信度、中间特征），供规划器与记忆使用。</p>
+    </section>
+
+    <section id="mapping">
+      <h2><span class="no">07</span>业界 agent 的零件映射</h2>
+      <p>每个 agent 都是同一组零件的不同组合，开发包用一份菜谱复现其思路，而不是复刻原系统。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>agent</th><th>大脑</th><th>工具</th><th>知识与记忆</th><th>学习闭环</th></tr></thead>
+        <tbody>
+          <tr><td>SayCan / Inner Monologue</td><td>逐步决策</td><td>技能 + 可行性打分 + 成功检测</td><td>无</td><td>无</td></tr>
+          <tr><td>Agent2Act + g2_agent</td><td>逐步决策</td><td>g2 原子技能、导航</td><td>技能说明</td><td>无</td></tr>
+          <tr><td>Code as Policies / VoxPoser / ReKep</td><td>一次性生成代码</td><td>感知 API + 约束 / 价值图求解器</td><td>无</td><td>无</td></tr>
+          <tr><td>Gemini Robotics 1.5 / ER 2、AgentVLA、Hi Robot</td><td>分层规划-执行</td><td>VLA 执行器、指点 / 定位、进度判断</td><td>任务进度</td><td>无</td></tr>
+          <tr><td>π0.7、GR00T、Helix 02、GO-2</td><td>纯 VLA，或作下层工具</td><td>无</td><td>模型权重</td><td>数据微调 / RL</td></tr>
+          <tr><td>RAX、ASPIRE</td><td>编码 agent → 冻结控制器</td><td>机器人工具 + Gemini</td><td>SKILL.md + memory + 代码技能库</td><td>探索 → 编译 → 彩排 → 上架</td></tr>
+          <tr><td>Voyager、SEAR、RoboEvo²</td><td>编码 agent</td><td>同上</td><td>自增长技能库</td><td>自动课程、自我进化</td></tr>
+          <tr><td>OK-Robot、HoloAgent-0</td><td>分层</td><td>开放词汇检测、导航、抓取</td><td>3D 空间记忆</td><td>无</td></tr>
+        </tbody>
+      </table></div>
+      <p>2022–2024 年的系统作为完整系统已被替代，但其模式仍是今天主流 agent 的骨架，因此以菜谱形式保留，便于做基线对比。</p>
+    </section>
+
+    <section id="robots">
+      <h2><span class="no">08</span>多机器人接入与运控边界</h2>
+      <p>运控不进 agent：实时控制留在机器人侧，由每种机器人的本体适配层负责，agent 只通过统一动作接口和能力描述使用它。原因是时间尺度（全身控制 500 Hz–1 kHz，LLM 一次决策数秒）、安全（agent 卡住时机器人仍要站稳、刹停）、强依赖本体，以及模式互斥只能在下层消化（例如 G1 的 arm_sdk 占着手臂时固件不迈步）。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>层</th><th>内容</th><th>负责方</th></tr></thead>
+        <tbody>
+          <tr><td>L4 Agent</td><td>只看到工具列表、能力描述、状态与故障反馈</td><td>开发包</td></tr>
+          <tr><td>L3 工具</td><td>reach / approach / navigate_to / grasp / place 等，靠 RobotSpec + URDF（IK、cuRobo）与本体解耦；少数本体专属工具（G1 下蹲迈步、G2 腰、R1 升降躯干）</td><td>开发包</td></tr>
+          <tr><td>L2 本体适配层</td><td>统一动作 → 运控指令；模式管理与互斥、限位限幅、状态估计、健康与故障上报；仿真与真机同一接口</td><td>开发包，每种机器人一份</td></tr>
+          <tr><td>L1 运控</td><td>G1：SONIC 全身控制 + 宇树 SDK；G2 / 松灵 / 星海图：各自的臂、底盘、手 / 夹爪控制器</td><td>厂商或运控团队</td></tr>
+          <tr><td>L0 硬件 / 固件</td><td>—</td><td>厂商</td></tr>
+        </tbody>
+      </table></div>
+      <p>agent 需要知道的是部件组成、工作空间、负载与速度上限、支持的动作模式与粒度、相机。这些由 RobotSpec 自动渲染成该机器人的 robot-interface 技能文档。agent 不需要知道步态参数、PD 增益、WBC 权重；确需选择的参数只以有界选项暴露。人形全身协调以语义化复合动作暴露，由适配层调用 SONIC 对应模式。</p>
+      <p>每接一种新机器人：写 L2 适配器（仿真 + 真机），填 RobotSpec 与 URDF，必要时写本体专属工具。可借的起点：rax 的 BEHAVIOR 后端已适配星海图 R1 Pro，HumanoidArena 后端已适配 G1 + SONIC。</p>
+    </section>
+
+    <section id="gate">
+      <h2><span class="no">09</span>准入测试与 VLA 上岗规则</h2>
+      <p>任何新能力上架前都要过同一道准入测试，包括 VLA 工具、编码 agent 提炼出的代码技能，以及升级后的原子技能。默认用原子技能完成抓、放、开门等操作；VLA 未在目标本体与场景上后训练时，零样本连简单抓取都可能失败，且说不出失败原因。</p>
+      <h3>样本量（参照业内常见做法）</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>场景</th><th>每个子任务类别的回合数 N</th><th>依据</th></tr></thead>
+        <tbody>
+          <tr><td>仿真准入</td><td class="num">50（判定不清时追加到 100）</td><td>LIBERO 等仿真基准的惯例是每任务 50 回合</td></tr>
+          <tr><td>真机确认</td><td class="num">20</td><td>真机论文常见每任务 10–20 回合；只做确认，不作为唯一依据</td></tr>
+          <tr><td>代码技能彩排</td><td class="num">1 次干净跑通 + 上述仿真准入</td><td>RAX 规则：彩排无报错、无超时、无仿真退出才可提交</td></tr>
+        </tbody>
+      </table></div>
+      <h3>判据</h3>
+      <p>在探索布局上与基线（对应的原子技能或现役版本）做同条件 A/B，用 Wilson 95% 置信区间判断，避免 50 次以内的偶然波动：</p>
+      <div class="formula">Wilson 下界 = (p + z²/2n − z·√(p(1−p)/n + z²/4n²)) / (1 + z²/n)，z = 1.96</div>
+      <ol>
+        <li><strong>有基线时上架</strong>：候选成功率比基线高至少 10 个百分点，且候选的 Wilson 下界不低于基线成功率。</li>
+        <li><strong>差距在 0–10 个百分点之间</strong>：追加到 N = 100 再判一次；仍不满足则不上架。</li>
+        <li><strong>无基线的新能力</strong>：成功率 ≥ 80% 且 Wilson 下界 ≥ 65%（N = 50 时即至少 40/50）。</li>
+        <li><strong>上线后监控</strong>：轨迹按"子任务类别 × 工具"统计滚动成功率，跌破准入下界自动降级回基线，原子技能始终作为后备。</li>
+      </ol>
+      <h3>VLA 的用法</h3>
+      <ul>
+        <li>混合而非替代：原子技能负责接近与避障，VLA 只做最后几厘米的接触段。</li>
+        <li>优先用于原子技能难写的可变形、富接触、灵巧操作（灵巧手关节级动作正好服务这类任务）。</li>
+        <li>用原子技能的成功回合导出示范数据，对 VLA 做后训练；准入胜出后再接手该类子任务。</li>
+      </ul>
+    </section>
+
+    <section id="compat">
+      <h2><span class="no">10</span>与 maxinsights_sim_self / create_bmk 的兼容</h2>
+      <p>融合后两仓库的调用方式不变。create_bmk 不直接 import g2_agent，链路是 create_bmk → evaluate_sim_bmk 子模块 → <code>tools/bmk.sh run</code> → <code>tools/kosmo/p110_a2a_episode.sh</code>，TRACK=A 时启动 <code>a2a_usage_serve.py</code> 包裹的 <code>a2a_skill_serve.py</code>。新仓库在同一相对路径提供兼容入口，sim_self 只需把子模块从 g2_agent 换成新仓库。以下内容冻结为契约，并由契约测试守护：</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>契约</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>入口路径与参数</td><td><code>tools/skills/a2a_skill_serve.py</code>、<code>tools/nav/a2a_nav_serve.py</code>、<code>tools/tracks/a2a_usage_serve.py</code>；<code>--config --port --log-file --trace-dir</code></td></tr>
+          <tr><td>环境变量</td><td>g2_agent <code>docs/INTERFACE.md</code> 全部：SKILL_LOG、SKILL_MAX_CALLS、SKILL_CONFIG、SKILL_STRICT、SKILL_CUROBO、NAV_*、SKILL_EVAL_PLUGIN、SKILL_GT 等</td></tr>
+          <tr><td>文件约定</td><td>POLICY_DONE_FILE、NAV_FAST_FILE、BMK_TARGET_FILE、NAV_ACTORS_FILE</td></tr>
+          <tr><td>日志格式</td><td><code>skill_log.jsonl</code> 字段（track_summary.py 读取）、<code>llm_usage.jsonl</code></td></tr>
+          <tr><td>配置命名</td><td><code>configs/agent2act/*.json</code>；<code>*_skill_ref_*</code> 触发 SKILL_ALLOW_GT_ARGS</td></tr>
+          <tr><td>对外协议</td><td>genie sim 推理协议（websocket + msgpack），agent 对外始终是监听 PORT 的推理服务</td></tr>
+        </tbody>
+      </table></div>
+      <p>新运行方式通过配置选择：Agent2Act 配置 json 增加 <code>runtime</code> 字段（a2a / coding / controller / hierarchical），由兼容入口分发；sim_self 只需换 A2A_CFG，episode 脚本不改。</p>
+      <p>真值隔离：targets.json 在 O1 模式下含物体真值，只能由工具服务读取并只透出底盘位姿；编码 agent 的沙箱隐藏回合目录、仓库与凭据，运行时检查继续由 SKILL_EVAL_PLUGIN 的 truth_guard 负责。</p>
+    </section>
+
+    <section id="repo">
+      <h2><span class="no">11</span>仓库骨架与菜谱</h2>
+      <pre><code>embodied_kit/                (新仓库，名称暂定)
+  core/        schemas（robot / obs / action / tool / trace）· registry · config · providers（模型 API）
+  envs/        genie/ · robodojo/ · behavior/ · humanoid/ · ros2/
+  embodiments/ g2/ · g1/ · agilex/ · galaxea_r1/      每种机器人的 RobotSpec + URDF + 本体适配器
+  tools/       perception/ · motion/（g2 atoms 等）· navigation/ · solvers/ · vla/ · preview/
+  gateway/     contract · truth_guard · budget · sandbox
+  knowledge/   skills/（SKILL.md 分层）· memory/ · code_skills/（版本化）· workspace/（生成 + 校验）
+  runtimes/    step_policy/ · hierarchical/ · coding_agent/ · controller/ · vla_only/
+  learning/    explore · distill · verify（准入测试）· promote · export_dataset
+  recipes/     saycan.yaml · g2_a_track.yaml · rax_code_mode.yaml · gemini4_hierarchical.yaml · aspire_like.yaml
+  eval/        task spec · layout split · judge 接口 · report
+  tools/skills/a2a_skill_serve.py 等      兼容入口，与 g2_agent 同一相对路径</code></pre>
+      <p>菜谱是"组装一个 agent"的配置：选运行方式、工具、技能文档、模型，以及是否开启学习闭环。例如 <code>g2_a_track.yaml</code> = 逐步决策 + g2 原子技能与导航 + g2 robot-interface 技能文档 + Gemini；<code>gemini4_hierarchical.yaml</code> = Gemini-4 规划与进度判断 + 原子技能为下层。</p>
+    </section>
+
+    <section id="roadmap">
+      <h2><span class="no">12</span>路线图</h2>
+      <div class="figure">
+        <svg viewBox="0 0 760 256" role="img" aria-label="四个阶段，每段过关口才进入下一段">
+          <text x="24" y="26" font-size="15" font-weight="700" class="s-ink">四个阶段，每段过关口才进入下一段</text>
+          <text x="24" y="46" font-size="11.5" class="s-mute">阶段等宽示意，不按时间比例；高亮 = 第一步</text>
+          <rect x="24" y="64" width="166" height="88" rx="8" class="s-hot"/>
+          <text x="40" y="88" font-size="13" font-weight="700" class="s-ink">v0 接口与兼容</text>
+          <text x="40" y="104" font-size="11.5" class="s-ink">新仓库，定 core 格式</text>
+          <text x="40" y="120" font-size="11.5" class="s-ink">g2 迁为首个工具包</text>
+          <text x="40" y="136" font-size="11.5" class="s-ink">兼容入口保旧路径</text>
+          <rect x="206" y="64" width="166" height="88" rx="8" class="s-tint"/>
+          <text x="222" y="88" font-size="13" font-weight="700" class="s-ink">v1 知识与编码 agent</text>
+          <text x="222" y="104" font-size="11.5" class="s-ink">接入 rax 技能文档</text>
+          <text x="222" y="120" font-size="11.5" class="s-ink">接入 harness 与沙箱</text>
+          <text x="222" y="136" font-size="11.5" class="s-ink">推理桥跑通编码 agent</text>
+          <rect x="388" y="64" width="166" height="88" rx="8" class="s-tint"/>
+          <text x="404" y="88" font-size="13" font-weight="700" class="s-ink">v2 分层规划 + VLA</text>
+          <text x="404" y="104" font-size="11.5" class="s-ink">Gemini-4 做规划</text>
+          <text x="404" y="120" font-size="11.5" class="s-ink">下层仍是原子技能</text>
+          <text x="404" y="136" font-size="11.5" class="s-ink">VLA 适配器过准入</text>
+          <rect x="570" y="64" width="166" height="88" rx="8" class="s-tint"/>
+          <text x="586" y="88" font-size="13" font-weight="700" class="s-ink">v3 学习闭环</text>
+          <text x="586" y="104" font-size="11.5" class="s-ink">create_bmk 出探索布局</text>
+          <text x="586" y="120" font-size="11.5" class="s-ink">提炼 → 准入 → 上架</text>
+          <text x="586" y="136" font-size="11.5" class="s-ink">导出 VLA 微调数据</text>
+          <line x1="24" x2="736" y1="184" y2="184" class="s-edge"/>
+          <path d="M198 175l9 9l-9 9l-9 -9z" class="s-gate"/>
+          <path d="M380 175l9 9l-9 9l-9 -9z" class="s-gate"/>
+          <path d="M562 175l9 9l-9 9l-9 -9z" class="s-gate"/>
+          <path d="M727 175l9 9l-9 9l-9 -9z" class="s-gate"/>
+          <text x="198" y="216" text-anchor="middle" font-size="11.5" font-weight="700" class="s-ink">关口 0：A 轨跑分</text>
+          <text x="198" y="232" text-anchor="middle" font-size="11.5" class="s-mute">与迁移前一致</text>
+          <text x="380" y="216" text-anchor="middle" font-size="11.5" font-weight="700" class="s-ink">关口 1：跑通完整回合</text>
+          <text x="380" y="232" text-anchor="middle" font-size="11.5" class="s-mute">且沙箱读不到真值</text>
+          <text x="562" y="216" text-anchor="middle" font-size="11.5" font-weight="700" class="s-ink">关口 2：同批 BMK</text>
+          <text x="562" y="232" text-anchor="middle" font-size="11.5" class="s-mute">成功率不低于 v0</text>
+          <text x="736" y="216" text-anchor="end" font-size="11.5" font-weight="700" class="s-ink">关口 3：保留布局上</text>
+          <text x="736" y="232" text-anchor="end" font-size="11.5" class="s-mute">优于 A 轨基线</text>
+        </svg>
+      </div>
+      <p class="caption">每个阶段以前一关口通过为前提。v0 的关口保证融合过程中 sim_self 与 create_bmk 的评测结果不受影响；关口 2、3 的"优于 / 不低于"按第 9 节的判据执行。工期待定。</p>
+    </section>
+
+    <section id="risks">
+      <h2><span class="no">13</span>风险与对策</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>风险</th><th>影响</th><th>对策</th></tr></thead>
+        <tbody>
+          <tr><td>技能或提示词一改，A 轨成绩不可横比</td><td>历史结论失效</td><td>旧配置保留为基线；run_config 记开发包提交号与配置名</td></tr>
+          <tr><td>拉/推桥引入延迟与死锁</td><td>回合超时、仿真卡住</td><td>动作队列设超时与心跳；沿用 pause_physics_during_inference</td></tr>
+          <tr><td>编码 agent 读到真值（targets.json 等）</td><td>评测作弊、结果作废</td><td>沙箱隐藏回合目录；工具服务只透出底盘位姿；truth_guard 运行时检查</td></tr>
+          <tr><td>容器模式下编码 agent 需要联网调模型</td><td>无法在 genie 容器内运行</td><td>agent 放宿主机（mm-dev4 host 模式），经 Unix socket 接入；或用 rax 容器分支的模型中继</td></tr>
+          <tr><td>灵巧手关节级指令越界</td><td>损坏手指、抓取异常</td><td>L2 统一做关节限位、速度与力限幅；仿真先过准入再上真机</td></tr>
+          <tr><td>多仿真 / 多模型依赖冲突</td><td>环境难装、易崩</td><td>叶子零件分进程或分容器，主进程只依赖标准库 + numpy + msgpack</td></tr>
+          <tr><td>上游 rax 持续更新</td><td>vendor 代码过时</td><td>dependencies.lock 记上游提交号，定期同步</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="refs">
+      <h2><span class="no">14</span>参考资料</h2>
+      <p>内部代码：rax 与 rax-humanoid-arena（<code>docs/ARCHITECTURE.md</code>、<code>agent_skills/README.md</code>）、g2_agent（<code>README.md</code>、<code>docs/INTERFACE.md</code>）、maxinsights_sim_self（<code>tools/kosmo/p110_a2a_episode.sh</code>、<code>tools/agent_server.py</code>）、create_bmk（<code>bmkgen/export_eval.py</code>）。</p>
+      <ul>
+        <li><a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/" target="_blank" rel="noopener">Introducing Gemini Robotics ER 2</a></li>
+        <li><a href="https://deepmind.google/blog/gemini-robotics-15-brings-ai-agents-into-the-physical-world/" target="_blank" rel="noopener">Gemini Robotics 1.5</a></li>
+        <li><a href="https://www.humanoidsdaily.com/news/physical-intelligence-unveils-0-7-the-rise-of-compositional-generalization-in-robotics" target="_blank" rel="noopener">Physical Intelligence π0.7</a></li>
+        <li><a href="https://interestingengineering.com/ai-robotics/figure-helix02-upgrades-humanoid-robot-control" target="_blank" rel="noopener">Figure Helix 02</a></li>
+        <li><a href="https://www.nbd.com.cn/articles/2026-04-09/4332159.html" target="_blank" rel="noopener">智元 GO-2</a></li>
+        <li><a href="https://arxiv.org/pdf/2507.02029" target="_blank" rel="noopener">RoboBrain 2.0</a></li>
+        <li><a href="https://research.nvidia.com/labs/gear/aspire/" target="_blank" rel="noopener">ASPIRE（NVIDIA GEAR）</a></li>
+        <li><a href="https://github.com/w-xb/awesome-agentic-robotics" target="_blank" rel="noopener">awesome-agentic-robotics（AgentVLA、ART、HoloAgent-0、G0.5）</a></li>
+        <li><a href="https://robot-agent-exploration.com/" target="_blank" rel="noopener">RAX 项目主页</a></li>
+        <li><a href="https://libero-project.github.io/" target="_blank" rel="noopener">LIBERO 基准</a></li>
+      </ul>
+    </section>
+  </main>
+</div>
+</html>
