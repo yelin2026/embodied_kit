@@ -10,6 +10,21 @@ from embodied_kit.upstream import ensure_g2_on_path  # noqa: E402
 
 G2 = ensure_g2_on_path()          # g2_agent 子模块（或 EKIT_G2_AGENT 指向的检出）
 
-# 外部仓库位置（契约测试、URDF 复核用）；不存在则相关测试跳过
+# 外部仓库位置（URDF 复核用）；不存在则相关测试跳过
 CODES = Path(os.environ.get("EKIT_CODES_ROOT", "/home/yelin/codes"))
-SIM_SELF = Path(os.environ.get("EKIT_SIM_SELF", str(CODES / "maxinsights_sim_self")))
+
+
+def _submodule_or(name: str, fallback: Path) -> Path:
+    """优先用本仓库里已初始化的子模块，否则用 fallback（工作站上的独立检出）。"""
+    sub = ROOT / name
+    return sub if sub.is_dir() and any(sub.iterdir()) else fallback
+
+
+SIM_SELF = Path(os.environ.get("EKIT_SIM_SELF", "") or _submodule_or("maxinsights_sim_self", CODES / "maxinsights_sim_self"))
+CREATE_BMK = Path(os.environ.get("EKIT_CREATE_BMK", "") or _submodule_or("create_bmk", CODES / "create_bmk"))
+SUBMODULES = {
+    "g2_agent": "yelin2026/g2_agent",
+    "maxinsights_sim_self": "yelin2026/evaluate_sim_bmk",
+    "create_bmk": "yelin2026/generative-sim-bmk",
+    "unitree_g1_loco": "yelin2026/unitree_g1_loco",
+}

@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from conftest import G2, ROOT, SIM_SELF
+from conftest import CREATE_BMK, G2, ROOT, SIM_SELF, SUBMODULES
 from embodied_kit.runtimes.step_policy import SKILL_SERVE, USAGE_WRAPPER, build_launch
 
 # 由评测插件（SKILL_EVAL_PLUGIN，即 sim_self 的 skill_eval/）读取、g2_agent 只透传的变量
@@ -21,10 +21,22 @@ def _code_text() -> str:
                      for d in CODE_DIRS for p in (G2 / d).rglob("*.py"))
 
 
-def test_g2_is_a_submodule_checkout():
-    gm = (ROOT / ".gitmodules")
-    if gm.exists():
-        assert "path = g2_agent" in gm.read_text()
+def test_submodules_declared():
+    gm = ROOT / ".gitmodules"
+    if not gm.exists():
+        pytest.skip("not a git checkout")
+    text = gm.read_text()
+    for path, repo in SUBMODULES.items():
+        assert f"path = {path}" in text, path
+        assert f"{repo}.git" in text, repo
+
+
+def test_create_bmk_reaches_agent_through_sim_self():
+    """create_bmk 不直接引用 g2_agent，而是经 evaluate_sim_bmk（= sim_self）子模块的 bmk.sh 调用。"""
+    gm = CREATE_BMK / ".gitmodules"
+    if not gm.exists():
+        pytest.skip(f"{CREATE_BMK} not checked out")
+    assert "evaluate_sim_bmk" in gm.read_text()
 
 
 def test_entrypoints_exist():

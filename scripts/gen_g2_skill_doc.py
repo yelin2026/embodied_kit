@@ -1,7 +1,7 @@
 """从 g2_agent/skills/instructions.py 生成 embodied_kit/knowledge/skills/g2/robot-interface/SKILL.md。
 
 instructions.py（g2_agent 子模块里）是唯一来源，A 轨提示词逐字不变，SKILL.md 是它的产物；
-tests/test_knowledge_recipes_gate.py 检查一致。改技能说明 → 在 g2_agent 里改 → 更新子模块 → 重跑本脚本。
+tests/test_knowledge_recipes_gate.py 检查一致。改技能说明 → 在 g2_agent 里改并推送 → bash scripts/update_submodule.sh g2_agent（会重跑本脚本）。
 
   python scripts/gen_g2_skill_doc.py [--check]
 """
