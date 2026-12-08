@@ -23,7 +23,8 @@ while read -r key path; do
   name=${key#submodule.}; name=${name%.path}
   branch=$(git config -f .gitmodules --get "submodule.$name.branch" || echo main)
   old=$(git -C "$path" rev-parse HEAD)
-  if ! git -C "$path" fetch -q origin "$branch"; then failed+=("$name: fetch failed"); continue; fi
+  # 不递归：子模块自己的子模块（如 sim_self/g2_agent）不在这里拉，拉了还可能因对方固定的提交不在远端而整体失败
+  if ! git -C "$path" fetch -q --no-recurse-submodules origin "$branch"; then failed+=("$name: fetch failed"); continue; fi
   new=$(git -C "$path" rev-parse FETCH_HEAD)
   [ "$old" = "$new" ] && { echo "-- $name up to date (${old:0:7})"; continue; }
   echo "-- $name ${old:0:7} -> ${new:0:7} ($(git -C "$path" rev-list --count "$old..$new" 2>/dev/null || echo ?) commits)"
