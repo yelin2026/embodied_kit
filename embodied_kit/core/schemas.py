@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import fnmatch
 import math
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
@@ -211,19 +212,27 @@ class Observation:
 RUNTIME_NAMES = ("step_policy", "hierarchical", "coding_agent", "controller", "vla_only")
 
 
+def robot_matches(patterns: Sequence[str], robot: str) -> bool:
+    """机器人匹配：'*' 任意，'g1_*' 通配，否则全名。"""
+    return any(fnmatch.fnmatchcase(robot, p) for p in patterns)
+
+
 @dataclass(frozen=True)
 class ToolSpec:
     name: str
     description: str
     parameters: Dict[str, Any]                  # JSON schema（object）
-    pack: str = ""                              # 工具包：g2 / perception / vla …
-    robots: Tuple[str, ...] = ("*",)
+    pack: str = ""                              # 工具包：g2 / g1_tasks / perception / vla …
+    robots: Tuple[str, ...] = ("*",)            # 机器人名或通配（g1_*）
     runtimes: Tuple[str, ...] = RUNTIME_NAMES
     failures: Tuple[str, ...] = ()              # 可能的失败码
     source: str = ""
+    moves_robot: bool = False                   # 会让真机动（含改变运动状态）
+    needs_confirmation: bool = False            # 每次调用前必须有人确认；网关在未确认时拒绝
+    invoke: str = ""                            # 实现入口（命令模板，相对 source 所在仓库）
 
     def applies_to(self, robot: str, runtime: str) -> bool:
-        return ("*" in self.robots or robot in self.robots) and runtime in self.runtimes
+        return robot_matches(self.robots, robot) and runtime in self.runtimes
 
     def to_mcp(self) -> dict:
         return {"name": self.name, "description": self.description, "inputSchema": self.parameters}

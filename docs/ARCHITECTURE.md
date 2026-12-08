@@ -5,12 +5,12 @@
 | 层 | 代码 | v0 状态 |
 |---|---|---|
 | L1 机器人与环境 | `embodied_kit/core/schemas.py`、`embodied_kit/embodiments/` | RobotSpec / Action / Observation 定稿；G2、G1 + Dex3 规格由 URDF 生成；动作安全检查。EnvAdapter 与拉/推桥在 v1 |
-| L2 工具 + 网关 | `embodied_kit/tools/`、`embodied_kit/gateway/` | ToolSpec、g2 工具包（20 个，可转 MCP）、合约、去私有字段、预算、轨迹 |
-| L3 知识与记忆 | `embodied_kit/knowledge/` | 技能文档目录；g2 robot-interface（与 A 轨提示词逐字一致）；rax 通用技能原样引入（渲染在 v1） |
+| L2 工具 + 网关 | `embodied_kit/tools/`、`embodied_kit/gateway/` | ToolSpec、g2 工具包（20 个，可转 MCP）、g1_tasks 工具包（G1 跟人行走，会动的要现场确认）、合约、去私有字段、预算、轨迹 |
+| L3 知识与记忆 | `embodied_kit/knowledge/` | 技能文档目录；g2 robot-interface（与 A 轨提示词逐字一致）；rax 通用技能原样引入（渲染在 v1）；robot_team_skill 的 g1-follow-person 原地登记 |
 | L4 大脑 | `embodied_kit/runtimes/` | step_policy 可运行（Agent2Act，即 A 轨）；coding_agent、controller（v1），hierarchical、vla_only（v2）已登记 |
 | L5 学习闭环 | `embodied_kit/learning/` | 准入判据；探索 / 提炼 / 上架在 v3 |
 | L6 评测与数据 | 外部：maxinsights_sim_self、create_bmk | sim_self 直接以子模块使用 g2_agent，调用逻辑不变；契约测试守护开发包对 g2_agent 的假设 |
-| 上游仓库 | 子模块 `g2_agent/`、`maxinsights_sim_self/`、`create_bmk/`、`unitree_g1_loco/`（各自固定提交号） | 照旧在各自仓库开发；`scripts/update_submodule.sh <名字>` 更新提交号 |
+| 上游仓库 | 子模块 `g2_agent/`、`maxinsights_sim_self/`、`create_bmk/`、`unitree_g1_loco/`、`robot_team_skill/`（各自固定提交号） | 照旧在各自仓库开发；`scripts/update_submodule.sh <名字>` 更新提交号 |
 | 菜谱 | `embodied_kit/recipes/` | A 轨 Gemini 4 / Opus 5.5（可运行）；Gemini-4 分层、rax 编码 agent（计划中） |
 
 ## 统一动作接口

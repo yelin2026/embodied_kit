@@ -30,10 +30,13 @@ class Contract:
     def names(self) -> List[str]:
         return sorted(self.tools)
 
-    def check(self, name: str, args: dict) -> ToolSpec:
+    def check(self, name: str, args: dict, confirmed: bool = False) -> ToolSpec:
+        """confirmed = 这一次调用已由现场的人确认（needs_confirmation 的工具必须有）。确认不能跨调用复用。"""
         spec = self.tools.get(name)
         if spec is None:
             raise ContractError(f"tool {name!r} is not available in this session")
+        if spec.needs_confirmation and not confirmed:
+            raise ContractError(f"{name}: moves the real robot and needs a person's confirmation for this call")
         if not isinstance(args, dict):
             raise ContractError(f"{name}: arguments must be an object")
         params = spec.parameters

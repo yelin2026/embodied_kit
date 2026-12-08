@@ -10,9 +10,21 @@ from embodied_kit.runtimes import RUNTIMES
 
 def test_catalog_paths_exist_and_cover_all_skill_files():
     cat = load_catalog()
-    assert {(KNOWLEDGE_DIR / s.path).resolve() for s in cat} == {p.resolve() for p in (KNOWLEDGE_DIR / "skills").rglob("SKILL.md")}
+    internal = {s.file().resolve() for s in cat if not s.external}
+    assert internal == {p.resolve() for p in (KNOWLEDGE_DIR / "skills").rglob("SKILL.md")}
     for s in cat:
+        assert s.file().is_file(), s.id
         assert frontmatter(s.text()).get("name"), s.id
+
+
+def test_robot_team_skill_only_robot_skills_registered():
+    ids = {s.id for s in load_catalog()}
+    assert "robot_team/g1-follow-person" in ids
+    assert not any("cloud-lab-access" in i or "git-account-routing" in i for i in ids)
+    follow = knowledge.get("robot_team/g1-follow-person")
+    assert follow.external and frontmatter(follow.text())["name"] == "g1-follow-person"
+    assert follow.applies_to("g1_dex3", "coding_agent") and not follow.applies_to("g2_crsb_90d", "coding_agent")
+    assert not follow.applies_to("g1_dex3", "step_policy")
 
 
 def test_g2_skill_doc_is_byte_identical_to_a_track_prompt():

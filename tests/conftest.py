@@ -27,4 +27,5 @@ SUBMODULES = {
     "maxinsights_sim_self": "yelin2026/evaluate_sim_bmk",
     "create_bmk": "yelin2026/generative-sim-bmk",
     "unitree_g1_loco": "yelin2026/unitree_g1_loco",
+    "robot_team_skill": "max-insights/robot-team-skill",
 }

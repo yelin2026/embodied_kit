@@ -1,6 +1,7 @@
 """L2 工具：统一工具规格（ToolSpec，可直接转成 MCP 工具）与工具包注册。
 
-工具包（pack）按需加载：g2（g2 原子技能 + 导航，需 numpy / scipy）。以后的感知、VLA 适配器等各自一个包。
+工具包（pack）按需加载：g2（g2 原子技能 + 导航，需 numpy / scipy）；g1_tasks（G1 真机任务级能力：跟人行走）。
+以后的感知、VLA 适配器等各自一个包。
 """
 from __future__ import annotations
 
@@ -50,4 +51,10 @@ def _g2_loader():
     return g2_tool_specs()
 
 
+def _g1_tasks_loader():
+    from .g1_tasks import g1_task_tool_specs
+    return g1_task_tool_specs()
+
+
 register_pack("g2", _g2_loader)
+register_pack("g1_tasks", _g1_tasks_loader)

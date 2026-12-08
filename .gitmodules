@@ -10,3 +10,6 @@
 [submodule "unitree_g1_loco"]
 	path = unitree_g1_loco
 	url = git@github.com:yelin2026/unitree_g1_loco.git
+[submodule "robot_team_skill"]
+	path = robot_team_skill
+	url = git@github.com:max-insights/robot-team-skill.git

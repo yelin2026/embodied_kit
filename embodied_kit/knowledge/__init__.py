@@ -4,6 +4,8 @@
   生成。instructions.py 是唯一来源（保证 A 轨提示词逐字不变），测试检查两者一致。
 - skills/rax/...：rax 的通用技能原样引入（Apache-2.0，见 third_party/rax/）。它们是 Jinja 模板，
   渲染由 v1 的 workspace 生成器负责；目录里标明 rendered=false。
+- 外部（external）：robot_team_skill 子模块里与机器人有关的 skill（g1-follow-person），原地登记不复制。
+  同仓库的 cloud-lab-access、git-account-routing 是开发运维用的，不登记（agent 在沙箱里，不该碰主机和凭据）。
 """
 from __future__ import annotations
 
@@ -12,30 +14,38 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Tuple
 
+from ..core.schemas import robot_matches
+
 KNOWLEDGE_DIR = Path(__file__).resolve().parent
+REPO = KNOWLEDGE_DIR.parents[1]
 CATALOG = KNOWLEDGE_DIR / "catalog.json"
 
 
 @dataclass(frozen=True)
 class SkillDoc:
-    id: str                     # g2/robot-interface、rax/task/manual-robot-control …
-    path: str                   # 相对 knowledge/ 的 SKILL.md 路径
-    robots: Tuple[str, ...]
+    id: str                     # g2/robot-interface、rax/task/manual-robot-control、robot_team/g1-follow-person …
+    path: str                   # SKILL.md 路径：内部的相对 knowledge/，外部（external）的相对仓库根目录
+    robots: Tuple[str, ...]     # 机器人名或通配（g1_*）
     runtimes: Tuple[str, ...]
     source: str
     rendered: bool              # False = 需要 workspace 生成器渲染的 Jinja 模板
+    external: bool = False      # True = 在子模块里（如 robot_team_skill/），开发包只登记
 
     def applies_to(self, robot: str, runtime: str) -> bool:
-        return ("*" in self.robots or robot in self.robots) and ("*" in self.runtimes or runtime in self.runtimes)
+        return robot_matches(self.robots, robot) and ("*" in self.runtimes or runtime in self.runtimes)
+
+    def file(self) -> Path:
+        return (REPO if self.external else KNOWLEDGE_DIR) / self.path
 
     def text(self) -> str:
-        return (KNOWLEDGE_DIR / self.path).read_text(encoding="utf-8")
+        return self.file().read_text(encoding="utf-8")
 
 
 def load_catalog() -> List[SkillDoc]:
     raw = json.loads(CATALOG.read_text(encoding="utf-8"))
     return [SkillDoc(id=s["id"], path=s["path"], robots=tuple(s["robots"]), runtimes=tuple(s["runtimes"]),
-                     source=s["source"], rendered=bool(s["rendered"])) for s in raw["skills"]]
+                     source=s["source"], rendered=bool(s["rendered"]), external=bool(s.get("external", False)))
+            for s in raw["skills"]]
 
 
 def get(skill_id: str) -> SkillDoc:

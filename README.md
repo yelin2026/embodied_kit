@@ -12,12 +12,13 @@
 | `maxinsights_sim_self/` | yelin2026/evaluate_sim_bmk | 仿真评测（判定、批量评测、五层报告） |
 | `create_bmk/` | yelin2026/generative-sim-bmk | 仿真 BMK 生成（布局、可行性、导出评测包） |
 | `unitree_g1_loco/` | yelin2026/unitree_g1_loco | G1 运动控制（SONIC 等），G1 本体适配的依据 |
+| `robot_team_skill/` | max-insights/robot-team-skill | 团队 skill。只登记与机器人有关的 g1-follow-person；cloud-lab-access、git-account-routing 是开发运维用的，不进 agent |
 
 ## 获取
 
 ```bash
 git clone git@github.com:yelin2026/embodied_kit.git && cd embodied_kit
-git submodule update --init          # 只拉上面四个，约 80 MB
+git submodule update --init          # 只拉上面五个，约 120 MB；robot_team_skill 需要 max-insights 组织的访问权限
 ```
 
 不建议 `--recurse-submodules`：maxinsights_sim_self 和 create_bmk 自己还嵌套着 genie_sim_maxinsights、
@@ -27,14 +28,14 @@ evaluate_sim_bmk 等子模块，开发包的测试用不到；要在本仓库里
 
 | 路径 | 内容 |
 |---|---|
-| `g2_agent/`、`maxinsights_sim_self/`、`create_bmk/`、`unitree_g1_loco/` | 子模块（见上表） |
+| `g2_agent/`、`maxinsights_sim_self/`、`create_bmk/`、`unitree_g1_loco/`、`robot_team_skill/` | 子模块（见上表） |
 | `embodied_kit/core/` | 统一数据格式：RobotSpec、Action（含灵巧手关节级）、Observation、ToolSpec、ToolResult、TraceEvent；注册表 |
 | `embodied_kit/embodiments/` | 机器人画像与规格（`specs/*.json` 由 URDF 生成）：智元 G2、宇树 G1 + Dex3；动作安全检查（限位、速度、维度、粒度） |
-| `embodied_kit/tools/` | 工具规格与工具包；`g2` 包从子模块里的原子技能代码生成 20 个工具（可转 MCP） |
-| `embodied_kit/gateway/` | 合约（只放行本会话工具与参数）、去私有字段、预算、轨迹与技能日志统计 |
-| `embodied_kit/knowledge/` | 技能文档目录：g2 robot-interface（由 `g2_agent/skills/instructions.py` 生成）+ rax 通用技能（Apache-2.0） |
+| `embodied_kit/tools/` | 工具规格与工具包：`g2`（从子模块里的原子技能代码生成 20 个工具，可转 MCP）；`g1_tasks`（G1 真机跟人行走 10 个工具，对应 g1.sh 子命令，会动的要现场确认） |
+| `embodied_kit/gateway/` | 合约（只放行本会话工具与参数；`needs_confirmation` 的工具没有现场确认就拒绝）、去私有字段、预算、轨迹与技能日志统计 |
+| `embodied_kit/knowledge/` | 技能文档目录：g2 robot-interface（由 `g2_agent/skills/instructions.py` 生成）+ rax 通用技能（Apache-2.0）+ robot_team_skill 的 g1-follow-person（原地登记） |
 | `embodied_kit/runtimes/` | 运行方式登记；`step_policy`（Agent2Act + 原子技能，即 A 轨）可运行，其余计划中 |
-| `embodied_kit/recipes/` | 菜谱：一个 JSON = 运行方式 + 机器人 + 工具 + 技能文档 + 模型 |
+| `embodied_kit/recipes/` | 菜谱：一个 JSON = 运行方式 + 机器人 + 工具 + 技能文档 + 模型（含 g1_follow_person） |
 | `embodied_kit/learning/` | 准入判据：仿真 N=50（不清追加到 100）、真机 N=20，Wilson 95% 下界 |
 | `embodied_kit/upstream.py` | 上游位置：g2_agent 子模块（`EKIT_G2_AGENT` 可指向别的检出） |
 | `scripts/` | 生成机器人规格、生成 g2 技能文档、引入 rax 技能、更新子模块 |

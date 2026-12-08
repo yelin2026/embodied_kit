@@ -30,8 +30,23 @@ def git_head(repo: Path) -> dict:
     return {"url": run("remote", "get-url", "origin"), "commit": run("rev-parse", "HEAD")}
 
 
+# 子模块里原地登记的外部技能文档（路径相对仓库根目录）。只收与机器人有关的；
+# robot_team_skill 的 cloud-lab-access、git-account-routing 是开发运维用的，不登记。
+EXTERNAL = (
+    {"id": "robot_team/g1-follow-person", "path": "robot_team_skill/skills/g1-follow-person/SKILL.md",
+     "robots": ["g1_*"], "runtimes": ["coding_agent", "hierarchical"],
+     "source": "max-insights/robot-team-skill skills/g1-follow-person (submodule robot_team_skill)",
+     "rendered": True, "external": True},
+)
+NOT_REGISTERED = ("robot_team_skill/skills/cloud-lab-access", "robot_team_skill/skills/git-account-routing")
+
+
 def build_catalog() -> dict:
     skills = []
+    for e in EXTERNAL:
+        if not (ROOT / e["path"]).is_file():
+            raise SystemExit(f"{e['path']} missing: git submodule update --init robot_team_skill")
+        skills.append(dict(e))
     for md in sorted((KN / "skills").rglob("SKILL.md")):
         rel = md.relative_to(KN).as_posix()
         sid = md.parent.relative_to(KN / "skills").as_posix()
