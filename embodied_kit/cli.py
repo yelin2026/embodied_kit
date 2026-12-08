@@ -168,7 +168,7 @@ def cmd_pipeline(man: Manifest, runner: Runner, a) -> int:
         print("pipelines: bmk-eval")
         return 2
     rec = bmk_eval.run(man, runner, host=a.host, package=a.package or "", project=a.project or "", policy=a.policy,
-                       track=a.track, a2a_config=a.a2a_config or "", filter=a.filter, deadline_h=a.deadline_h,
+                       track=a.track, a2a_config=a.a2a_config or "", followup=a.followup, filter=a.filter, deadline_h=a.deadline_h,
                        max_parallel=a.max_parallel, baseline=a.baseline, wait=a.wait, poll_s=a.poll_s,
                        sync_code=None if a.no_sync else (lambda h: sync_code(man, runner, h)),
                        out_dir=REPO / "runs" / "pipelines", resume=a.resume or "")
@@ -227,6 +227,8 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument("--poll-s", type=float, default=60.0)
     pl.add_argument("--no-sync", action="store_true", help="skip syncing the kit checkout to the sim host")
     pl.add_argument("--resume", metavar="RUN_ID", help="the batch is already running: only wait, judge and record")
+    pl.add_argument("--followup", default="auto", choices=("auto", "0", "1"),
+                    help="sim_self diagnostic follow-up batches after an A-track batch (auto = sim_self default)")
     pl.set_defaults(fn=cmd_pipeline)
     ss = sub.add_parser("sync-submodules")
     ss.add_argument("--push", action="store_true")

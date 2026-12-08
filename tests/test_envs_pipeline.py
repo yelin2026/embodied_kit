@@ -83,11 +83,12 @@ class FakeRunner(Runner):
                                   "跑：MANIFEST=configs/bmkgen/nine_art_mw_g2m/manifest.json bash tools/bmk.sh run \"<截止时间>\"\n")
         if "bmk.sh run" in s:
             return Result(cmd, 0, self.RID + "\n")
-        if "bmk.sh status" in s:
+        if "episode_count" in s:
             self.status_calls += 1
             done = self.finished if self.status_calls >= self.status_rounds else 0
-            return Result(cmd, 0, f"{self.RID}           回合 {self.episodes:2d}  跑完 {done:2d}  "
-                                  f"成功 {self.success if done else 0:2d}  [batch] …\n")
+            c = {"episodes": self.episodes, "finished": done, "success": self.success if done else 0,
+                 "per_episode": [{"episode": "bmkgen_x_l0", "finished": bool(done), "success": bool(self.success)}]}
+            return Result(cmd, 0, json.dumps(c) + "\n")
         if argv[0] == "pgrep":
             return Result(cmd, 1 if self.status_calls >= self.status_rounds else 0)
         if "batch.log" in s:
@@ -163,11 +164,24 @@ def test_pipeline_rejects_bad_input(man):
                      a2a_config="g2crsb90d_gemini4argon.json")
 
 
-def test_parse_status_picks_the_run():
-    text = ("ref_1_1_1   回合  3  跑完  1  成功  0  x\n"
-            "ref_2_2_2   回合 10  跑完 10  成功  7  y\n")
-    assert bmk_eval.parse_status(text, "ref_2_2_2") == (10, 10, 7)
-    assert bmk_eval.parse_status(text, "nope") is None
+def test_episode_count_reads_batch_files(tmp_path):
+    """目录结构照 12-08 实机批次 a2a_20261208_112007_2861（评测包回合名 bmkgen_*，sim_self status 不认）。"""
+    from embodied_kit.pipelines.episode_count import count
+    (tmp_path / "episodes.txt").write_text(
+        "bmkgen_p_open__mw_l0 configs/bmkgen/p/cards/a.yaml 4 1\nbmkgen_p_open__mw_l1 configs/bmkgen/p/cards/a.yaml 4 1\n"
+        "bmkgen_p_open__mw_l2 configs/bmkgen/p/cards/a.yaml 4 1\n")
+    for name, success, done in (("l0", False, True), ("l1", True, True), ("l2", False, False)):
+        d = tmp_path / f"bmkgen_p_open__mw_{name}"
+        (d / "hook" / "x").mkdir(parents=True)
+        if done:
+            (d / "end_epoch").write_text("1")
+            (d / "hook" / "x" / "result.json").write_text(json.dumps(
+                {"frames": 1, "result": {"success": success, "progress": 1.0 if success else 0.5,
+                                         "end_reason": "goal" if success else "false_claim"}}))
+    c = count(str(tmp_path))
+    assert (c["episodes"], c["finished"], c["success"]) == (3, 2, 1)
+    assert c["per_episode"][0]["end_reason"] == "false_claim" and c["per_episode"][0]["progress"] == 0.5
+    assert count(str(tmp_path / "missing"))["episodes"] == 0
 
 
 def test_submodules_track_main():
