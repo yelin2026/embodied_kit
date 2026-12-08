@@ -53,6 +53,8 @@ class Manifest:
                     sim_site=h.get("sim_site", ""), sim_root=h.get("sim_root", ""), notes=h.get("notes", ""))
             for n, h in raw["hosts"].items()}
         self.envs: Dict[str, dict] = raw["envs"]
+        self.nested_submodules: Dict[str, List[str]] = {
+            k: v for k, v in raw.get("nested_submodules", {}).items() if not k.startswith("_")}
 
     def host(self, name: Optional[str]) -> Host:
         name = name or self.control_host

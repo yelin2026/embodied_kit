@@ -48,6 +48,16 @@ def test_cli_dry_run_dispatch(capsys):
     assert "pytest" in capsys.readouterr().out
 
 
+def test_setup_inits_nested_submodules_before_sync(capsys, man):
+    assert man.nested_submodules == {"maxinsights_sim_self": ["g2_agent", "unitree_g1_loco"]}
+    r = Runner(dry_run=True)
+    cli.sync_code(man, r, man.host("mm-dev4"))
+    joined = [" ".join(c) for c in r.log]
+    assert "submodule update --init -q g2_agent unitree_g1_loco" in joined[0]
+    assert joined[-1].startswith("rsync -a --delete") and "mm-dev4:" in joined[-1]
+    assert "--exclude=/maxinsights_sim_self/configs/bmkgen" in joined[-1]
+
+
 def test_cli_sim_refuses_non_sim_host():
     assert cli.main(["--dry-run", "sim", "--host", "ws", "--", "status"]) == 2
 

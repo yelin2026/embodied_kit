@@ -1,6 +1,10 @@
 {
  "_doc": "环境清单：哪台机器、用哪个环境、跑哪些命令。ekit 在工作站上运行，按这里把命令分发到本机或 ssh 到 devbox。改了模块依赖就在同一次提交里改这里。",
  "control_host": "ws",
+ "nested_submodules": {
+  "_doc": "子模块自己的子模块中，运行时要用到的（同步前在控制机上初始化）。sim_self 的 genie_sim_maxinsights 不在此列：站点配置用各机器上共享的 genie_sim",
+  "maxinsights_sim_self": ["g2_agent", "unitree_g1_loco"]
+ },
  "hosts": {
   "ws": {
    "ssh": null,

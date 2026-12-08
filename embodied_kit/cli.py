@@ -94,9 +94,14 @@ def cmd_doctor(man: Manifest, runner: Runner, a) -> int:
 
 def sync_code(man: Manifest, runner: Runner, h: Host) -> None:
     """开发包检出（含 .git 与各子模块的工作区）同步到 h；只传代码，输出、缓存、venv 留在原地。"""
+    ws = man.host(man.control_host)
+    for parent, subs in man.nested_submodules.items():           # 子模块里运行时要用的子模块（如 sim_self/g2_agent）
+        r = runner.run(ws, ["git", "-C", f"{ws.kit_root}/{parent}", "submodule", "update", "--init", "-q"] + subs,
+                       timeout=1200)
+        if not r.ok:
+            raise SystemExit(f"init {parent}: {' '.join(subs)} failed: {r.err[-500:]}")
     if h.local:
         return
-    ws = man.host(man.control_host)
     runner.run(h, ["mkdir", "-p", h.kit_root])
     argv = ["rsync", "-a", "--delete", "-z", "--timeout=300"] + [f"--exclude={x}" for x in SYNC_EXCLUDES] + \
            [f"{ws.kit_root}/", f"{h.ssh}:{h.kit_root}/"]
