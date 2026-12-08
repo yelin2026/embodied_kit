@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# 开发包统一入口：ekit <命令>（见 python -m embodied_kit --help）。只需标准库的 python3。
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PY=${EKIT_PYTHON:-python3}
+PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m embodied_kit "$@"

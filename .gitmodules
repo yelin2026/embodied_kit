@@ -1,15 +1,20 @@
 [submodule "g2_agent"]
 	path = g2_agent
 	url = git@github.com:yelin2026/g2_agent.git
+	branch = main
 [submodule "maxinsights_sim_self"]
 	path = maxinsights_sim_self
 	url = git@github.com:yelin2026/evaluate_sim_bmk.git
+	branch = main
 [submodule "create_bmk"]
 	path = create_bmk
 	url = git@github.com:yelin2026/generative-sim-bmk.git
+	branch = main
 [submodule "unitree_g1_loco"]
 	path = unitree_g1_loco
 	url = git@github.com:yelin2026/unitree_g1_loco.git
+	branch = main
 [submodule "robot_team_skill"]
 	path = robot_team_skill
 	url = git@github.com:max-insights/robot-team-skill.git
+	branch = main

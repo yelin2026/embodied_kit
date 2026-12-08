@@ -1,0 +1,67 @@
+{
+ "_doc": "环境清单：哪台机器、用哪个环境、跑哪些命令。ekit 在工作站上运行，按这里把命令分发到本机或 ssh 到 devbox。改了模块依赖就在同一次提交里改这里。",
+ "control_host": "ws",
+ "hosts": {
+  "ws": {
+   "ssh": null,
+   "kit_root": "/home/yelin/codes/embodied_kit",
+   "roles": ["light", "bmkgen"],
+   "notes": "工作站：开发包、create_bmk 流水线的非仿真阶段。不跑仿真（21:00–09:00 例外，需用户放行）"
+  },
+  "mm-dev4": {
+   "ssh": "mm-dev4",
+   "kit_root": "/mnt/training/robot_learning/users/yelin/sim/codes/embodied_kit",
+   "sim_site": "mm-dev4",
+   "sim_root": "/mnt/training/robot_learning/users/yelin/sim/bmk",
+   "roles": ["light", "bmkgen", "sim"],
+   "notes": "4 卡 devbox，宿主机模式（geniesim4 rootfs 在 CPFS）"
+  },
+  "mm-dev4b": {
+   "ssh": "mm-dev4b",
+   "kit_root": "/mnt/training/robot_learning/users/yelin/sim/codes/embodied_kit",
+   "sim_site": "mm-dev4",
+   "sim_root": "/mnt/training/robot_learning/users/yelin/sim/bmk",
+   "roles": ["light", "bmkgen", "sim"],
+   "notes": "4 卡 devbox，与 mm-dev4 共用 CPFS 和站点配置"
+  },
+  "mm-dev8": {
+   "ssh": "mm-dev8",
+   "kit_root": "/mnt/training/robot_learning/users/yelin/sim/codes/embodied_kit",
+   "sim_site": "mm-dev4",
+   "sim_root": "/mnt/training/robot_learning/users/yelin/sim/bmk",
+   "roles": ["light", "bmkgen", "sim"],
+   "notes": "8 卡 devbox，与 mm-dev4 共用 CPFS 和站点配置"
+  }
+ },
+ "envs": {
+  "light": {
+   "kind": "python",
+   "python": {
+    "ws": "/home/yelin/codes/venvs/curobo_bmk/bin/python",
+    "*": "/mnt/training/robot_learning/users/yelin/sim/venvs/curobo_bmk/bin/python"
+   },
+   "check": "import numpy, scipy, pytest",
+   "notes": "开发包、g2_agent 纯 Python 部分与测试（需 numpy / scipy / pytest）"
+  },
+  "bmkgen": {
+   "kind": "python",
+   "python": {
+    "ws": "/home/yelin/codes/create_bmk/.venv/bin/python",
+    "*": "/mnt/training/robot_learning/users/yelin/sim/venvs/bmkgen/bin/python"
+   },
+   "cwd": "create_bmk",
+   "check": "import bmkgen.cli",
+   "notes": "create_bmk 流水线（python3.10）；需要仿真的阶段由 create_bmk 自己切到 Isaac（容器 / devbox 常驻 worker）"
+  },
+  "sim": {
+   "kind": "sim_site",
+   "entry": "maxinsights_sim_self/tools/bmk.sh",
+   "notes": "仿真评测：委托给 sim_self 的站点机制（BMK_SITE），容器模式或宿主机模式由站点配置决定；批量结束自动出五层报告"
+  },
+  "operator": {
+   "kind": "operator_mac",
+   "entry": "robot_team_skill/skills/g1-follow-person/scripts/g1.sh",
+   "notes": "G1 真机：从操作员的 Mac 运行（g1.sh 用 macOS 的 say 播报，经 ssh gpu 驱动 GPU 工作站与 Jetson）"
+  }
+ }
+}
