@@ -13,6 +13,19 @@
 | 上游仓库 | 子模块 `g2_agent/`、`maxinsights_sim_self/`、`create_bmk/`、`unitree_g1_loco/`、`robot_team_skill/`（各自固定提交号） | 照旧在各自仓库开发；`scripts/update_submodule.sh <名字>` 更新提交号 |
 | 菜谱 | `embodied_kit/recipes/` | A 轨 Gemini 4 / Opus 5.5（可运行）；Gemini-4 分层、rax 编码 agent（计划中） |
 
+## 环境与跨模块调用
+
+| 部分 | 代码 | 作用 |
+|---|---|---|
+| 环境清单 | `embodied_kit/envs/hosts.json` | 机器（工作站、mm-dev4 / 4b / 8）、环境家族（light、bmkgen、sim、operator）在各机器上的位置、仿真站点、嵌套子模块 |
+| 分发 | `embodied_kit/envs/__init__.py` | 本机直接执行，其他机器经 ssh（目录、环境变量在远端设置）；dry-run 只打印 |
+| 统一入口 | `embodied_kit/cli.py`、`bin/ekit` | hosts / doctor / setup / test / sim / bmk / g2 / g1 / pipeline / sync-submodules |
+| 组合流水线 | `embodied_kit/pipelines/bmk_eval.py` | create_bmk 评测包 → sim_self 评测 → 准入判定；模块之间只靠文件与命令行衔接 |
+| 子模块同步 | `scripts/sync_submodules.sh` | 每个子模块测试通过才前进，失败退回；工作站 crontab 每天 07:30 |
+
+环境家族：light（开发包、g2_agent，venv）、bmkgen（create_bmk，venv）、sim（sim_self 站点机制：devbox 宿主机模式 /
+容器模式，常驻）、operator（G1 真机，操作员 Mac）。重环境不由开发包起停，开发包只负责把命令送到对的机器和入口。
+
 ## 统一动作接口
 
 一个 `Action` 由若干部件指令组成，部件与粒度由 RobotSpec 声明：

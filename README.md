@@ -41,6 +41,36 @@ evaluate_sim_bmk 等子模块，开发包的测试用不到；要在本仓库里
 | `scripts/` | 生成机器人规格、生成 g2 技能文档、引入 rax 技能、更新子模块 |
 | `third_party/rax/` | rax 的 LICENSE 与 NOTICE |
 
+## 统一入口 ekit
+
+在工作站上运行，按 [embodied_kit/envs/hosts.json](embodied_kit/envs/hosts.json) 把命令分发到对应机器和环境，不用自己切换镜像或 venv：
+
+```bash
+bin/ekit hosts                                   # 机器一览（devbox 空闲 GPU）
+bin/ekit doctor [--host mm-dev4b] [--deep]       # 各机器的环境检查；--deep 再跑 sim_self 的 bmk.sh doctor
+bin/ekit setup --host mm-dev4b                   # 把开发包（含子模块）同步到 devbox 并检查
+bin/ekit test | bin/ekit g2 test                 # 开发包测试 / g2_agent 自己的测试
+bin/ekit sim --host mm-dev4b -- status           # 整体调用 sim_self（BMK_SITE 自动设好）
+bin/ekit bmk -- status projects/kosmo_teahouse.yaml   # 整体调用 create_bmk（bmkgen 环境）
+bin/ekit g1 -- check                             # G1 跟人行走（只在操作员的 Mac 上）
+bin/ekit pipeline bmk-eval --host mm-dev4b --package <评测包.tar.gz> --track A --filter '<任务正则>' --wait
+bin/ekit sync-submodules [--push]                # 子模块跟进上游
+```
+
+任何命令加 `--dry-run` 只打印将要执行的命令。
+
+**环境怎么分配**：轻量环境（开发包、g2_agent）和 bmkgen 环境（create_bmk）是 venv，各机器路径写在清单里；
+仿真委托给 sim_self 的站点机制（`BMK_SITE`，devbox 上是宿主机模式），环境常驻，不按调用起停；
+G1 真机从操作员的 Mac 运行。三台 devbox 共用 CPFS 上的同一套 venv 和开发包检出，`ekit setup` 同步一次即可。
+
+**组合流水线 bmk-eval**：评测包（`--package`，或 `--project` 让 create_bmk 现场导出）→ 同步代码与评测包到 devbox →
+sim_self 装包、起批（模型 agent，A 轨技能 / B 轨原子控制）→ 等批量结束（自动出五层报告）→ 按准入判据记结果到
+`runs/pipelines/<时间>_bmk_eval.json`。评测包没有 sim_self 侧的参考解（参考解在 create_bmk 的 s8 里跑过），所以不接受参考解策略。
+
+**子模块自动同步**：`scripts/sync_submodules.sh` 逐个把子模块拉到跟踪分支（main）最新，跑开发包测试，通过才前进、
+不通过退回并记原因，然后提交；`--push` 推到 GitHub。工作站每天 07:30 自动跑一次（crontab），日志在 `runs/sync/`
+和 `~/.cache/ekit_sync.log`。
+
 ## 与评测链的关系
 
 maxinsights_sim_self 以它自己的子模块直接使用 g2_agent，create_bmk 经 evaluate_sim_bmk（= sim_self）调用评测，
@@ -64,7 +94,7 @@ python -m pytest -q                       # 开发包测试（tests/），不需
 
 ## 更新子模块
 
-某个仓库有新提交时，把子模块指到新提交、跑测试、提交新的提交号（g2_agent 会顺带重新生成 g2 技能文档）：
+日常由定时同步处理（见上）。要手动把某个子模块指到特定提交时，跑测试并提交新的提交号（g2_agent 会顺带重新生成 g2 技能文档）：
 
 ```bash
 bash scripts/update_submodule.sh g2_agent              # 缺省更新到它 GitHub 上的 main
