@@ -93,10 +93,16 @@ TRACKS = ("A", "B")
 def run(man: Manifest, runner: Runner, *, host: str, package: str = "", project: str = "", policy: str = "a2a",
         track: str = "A", a2a_config: str = "", filter: str = ".", deadline_h: float = 6.0, max_parallel: int = 0,
         baseline: Optional[float] = None, wait: bool = False, poll_s: float = 60.0, sync_code=None,
-        out_dir: Optional[Path] = None, timeout_h: float = 12.0) -> Record:
+        out_dir: Optional[Path] = None, timeout_h: float = 12.0, resume: str = "") -> Record:
+    """resume=<run_id>：批次已经起了（例如等待进程中断），只做等待、判定与记录。"""
     h = man.host(host)
     if "sim" not in h.roles:
         raise PipelineError(f"{host} is not a sim host (sim hosts: {[x.name for x in man.sim_hosts()]})")
+    if resume:
+        rec = Record(started=dt.datetime.now().isoformat(timespec="seconds"), host=host, policy=policy, track=track,
+                     filter=filter, run_id=resume)
+        _step(rec, "resume", run_id=resume)
+        return _wait_and_judge(man, runner, h, rec, baseline, wait, poll_s, out_dir, timeout_h)
     if bool(package) == bool(project):
         raise PipelineError("give exactly one of --package or --project")
     if policy != "a2a":
@@ -160,7 +166,11 @@ def run(man: Manifest, runner: Runner, *, host: str, package: str = "", project:
         raise PipelineError(f"bmk.sh run printed no run id:\n{r.out[-1000:]}")
     rec.run_id = ids[-1] if ids else "<run_id>"
     _step(rec, "run", run_id=rec.run_id, deadline=deadline)
+    return _wait_and_judge(man, runner, h, rec, baseline, wait, poll_s, out_dir, timeout_h)
 
+
+def _wait_and_judge(man: Manifest, runner: Runner, h: Host, rec: Record, baseline, wait, poll_s, out_dir,
+                    timeout_h) -> Record:
     # 4. 等待
     if wait and not runner.dry_run:
         t_end = time.time() + timeout_h * 3600

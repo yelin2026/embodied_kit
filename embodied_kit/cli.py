@@ -171,7 +171,7 @@ def cmd_pipeline(man: Manifest, runner: Runner, a) -> int:
                        track=a.track, a2a_config=a.a2a_config or "", filter=a.filter, deadline_h=a.deadline_h,
                        max_parallel=a.max_parallel, baseline=a.baseline, wait=a.wait, poll_s=a.poll_s,
                        sync_code=None if a.no_sync else (lambda h: sync_code(man, runner, h)),
-                       out_dir=REPO / "runs" / "pipelines")
+                       out_dir=REPO / "runs" / "pipelines", resume=a.resume or "")
     print(json.dumps(asdict(rec), ensure_ascii=False, indent=1))
     if not a.wait:
         print(f"started {rec.run_id} on {rec.host}; follow with: ekit sim --host {rec.host} -- status {rec.run_id}")
@@ -226,6 +226,7 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument("--wait", action="store_true")
     pl.add_argument("--poll-s", type=float, default=60.0)
     pl.add_argument("--no-sync", action="store_true", help="skip syncing the kit checkout to the sim host")
+    pl.add_argument("--resume", metavar="RUN_ID", help="the batch is already running: only wait, judge and record")
     pl.set_defaults(fn=cmd_pipeline)
     ss = sub.add_parser("sync-submodules")
     ss.add_argument("--push", action="store_true")

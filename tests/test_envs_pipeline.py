@@ -137,6 +137,20 @@ def test_pipeline_stops_waiting_when_batch_exits_with_abandoned_episodes(man):
     assert rec.gate == {} and r.status_calls == 2
 
 
+def test_pipeline_resume_only_waits(man):
+    r = FakeRunner(status_rounds=1, success=1, episodes=1)
+    rec = bmk_eval.run(man, r, host="mm-dev4b", resume=FakeRunner.RID, wait=True, poll_s=0)
+    joined = [" ".join(c) for c in r.log]
+    assert not any("install-bmk" in j or "bmk.sh run" in j or "rsync" in j for j in joined)
+    assert (rec.run_id, rec.finished, rec.success) == (FakeRunner.RID, 1, 1)
+
+
+def test_runner_tolerates_bytes_cut_mid_character(man):
+    """sim_self status 的 cut -c1-60 会把中文按字节切开；执行器不能因此崩。"""
+    out = Runner().run(man.host("ws"), ["bash", "-c", "printf '\\xe5\\xae ok'"])
+    assert out.ok and out.out.endswith(" ok")
+
+
 def test_pipeline_rejects_bad_input(man):
     with pytest.raises(bmk_eval.PipelineError):
         bmk_eval.run(man, FakeRunner(), host="ws", package="/p.tar.gz")
