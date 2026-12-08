@@ -2,8 +2,10 @@
 
   1. 评测包：--package 给现成的 .tar.gz；或 --project 让 create_bmk（bmkgen 环境，工作站）现场 export
   2. 同步代码到仿真机器（开发包检出，含子模块）并把评测包放进它的 inbox
-  3. sim_self install-bmk 装包，bmk.sh run 起一批（POLICY=ref 参考解 / a2a 模型），打印 run id
-  4. --wait：每分钟看 bmk.sh status，跑完后等批量脚本退出（它会自动出五层报告）
+  3. sim_self install-bmk 装包，bmk.sh run 起一批（POLICY=a2a，TRACK=A 技能轨 / B 原子控制轨），打印 run id。
+     评测包没有 sim_self 侧的参考解（参考解在 create_bmk 的 accept / s8 里跑过，结果在包的 manifest 里），
+     所以这里不接受 POLICY=ref（sim_self 会重试 3 次后放弃，白占 GPU）
+  4. --wait：每分钟看 bmk.sh status；批量脚本退出就算结束（它会自动出五层报告），放弃的回合单独记
   5. 按成功数 / 回合数调 learning.gate.decide（可给 --baseline），结果写 runs/pipelines/<时间>_bmk_eval.json
 
 模块之间只靠文件与命令行衔接：评测包、manifest 路径、run id、status 行。不 import 另一个模块的代码。
@@ -42,6 +44,8 @@ class Record:
     remote_package: str = ""
     manifest: str = ""
     policy: str = ""
+    track: str = ""
+    abandoned: int = 0
     filter: str = "."
     run_id: str = ""
     episodes: int = 0
@@ -83,8 +87,11 @@ def export_package(man: Manifest, runner: Runner, project: str) -> str:
     return m[-1] if m else "<package>"
 
 
-def run(man: Manifest, runner: Runner, *, host: str, package: str = "", project: str = "", policy: str = "ref",
-        a2a_config: str = "", filter: str = ".", deadline_h: float = 6.0, max_parallel: int = 0,
+TRACKS = ("A", "B")
+
+
+def run(man: Manifest, runner: Runner, *, host: str, package: str = "", project: str = "", policy: str = "a2a",
+        track: str = "A", a2a_config: str = "", filter: str = ".", deadline_h: float = 6.0, max_parallel: int = 0,
         baseline: Optional[float] = None, wait: bool = False, poll_s: float = 60.0, sync_code=None,
         out_dir: Optional[Path] = None, timeout_h: float = 12.0) -> Record:
     h = man.host(host)
@@ -92,7 +99,15 @@ def run(man: Manifest, runner: Runner, *, host: str, package: str = "", project:
         raise PipelineError(f"{host} is not a sim host (sim hosts: {[x.name for x in man.sim_hosts()]})")
     if bool(package) == bool(project):
         raise PipelineError("give exactly one of --package or --project")
-    rec = Record(started=dt.datetime.now().isoformat(timespec="seconds"), host=host, policy=policy, filter=filter)
+    if policy != "a2a":
+        raise PipelineError("eval packages have no sim_self reference policy (their reference solutions run in "
+                            "create_bmk accept / s8 and are recorded in the package manifest); use --policy a2a")
+    if track not in TRACKS:
+        raise PipelineError(f"track must be one of {TRACKS}")
+    if track == "A" and a2a_config and "_skill" not in a2a_config:
+        raise PipelineError(f"track A needs a skill config (*_skill*.json), got {a2a_config}")
+    rec = Record(started=dt.datetime.now().isoformat(timespec="seconds"), host=host, policy=policy, track=track,
+                 filter=filter)
     ws = man.host(man.control_host)
 
     # 1. 评测包
@@ -127,12 +142,12 @@ def run(man: Manifest, runner: Runner, *, host: str, package: str = "", project:
     _step(rec, "install", manifest=rec.manifest)
 
     env = {"MANIFEST": rec.manifest, "POLICY": policy}
-    if policy == "ref":
-        env["REF_SERVER"] = "auto"
-    else:
-        r = runner.run(h, ["bash", "tools/bmk.sh", "proxy"], cwd=sim_dir(h), env=sim_env(h))
-        _step(rec, "gemini_proxy", ok=r.ok)
-    if a2a_config:
+    r = runner.run(h, ["bash", "tools/bmk.sh", "proxy"], cwd=sim_dir(h), env=sim_env(h))
+    _step(rec, "gemini_proxy", ok=r.ok)
+    if track == "A":
+        env["TRACK"] = "A"
+        env["A2A_CONFIG"] = a2a_config or "g2crsb90d_gemini4argon_skill.json"
+    elif a2a_config:
         env["A2A_CONFIG"] = a2a_config
     if max_parallel:
         env["MAX_PARALLEL"] = str(max_parallel)
@@ -156,7 +171,7 @@ def run(man: Manifest, runner: Runner, *, host: str, package: str = "", project:
                 rec.episodes, rec.finished, rec.success = st
             # [p] 让模式不匹配 ssh 远端 shell 自己的命令行（否则 pgrep 永远找到它）
             batch_alive = runner.run(h, ["pgrep", "-f", f"[p]110_a2a_batch.sh {rec.run_id}"]).ok
-            if st and st[0] > 0 and st[1] == st[0] and not batch_alive:
+            if st and not batch_alive:          # 批量脚本退出 = 这批结束（含放弃的回合），报告已在它退出前出完
                 break
             if time.time() > t_end:
                 _step(rec, "wait_timeout", status=st)
@@ -165,7 +180,9 @@ def run(man: Manifest, runner: Runner, *, host: str, package: str = "", project:
         log = runner.run(h, ["bash", "-c", f"tail -50 {shlex.quote(h.sim_root)}/out/{rec.run_id}/batch.log"])
         rep = REPORT_LINE.findall(log.out)
         rec.report = rep[0] if rep else ""          # 批量脚本最后一行：五层测评报告 <R>/report/five_layer/index.html
-        _step(rec, "finished", episodes=rec.episodes, finished=rec.finished, success=rec.success)
+        rec.abandoned = max(0, rec.episodes - rec.finished)
+        _step(rec, "finished", episodes=rec.episodes, finished=rec.finished, success=rec.success,
+              abandoned=rec.abandoned)
 
     # 5. 准入判定
     if rec.finished:

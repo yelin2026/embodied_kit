@@ -8,7 +8,7 @@
   ekit sim --host H -- <bmk.sh 参数…>          整体调用 sim_self：在 H 上 BMK_SITE=<站点> bash tools/bmk.sh …
   ekit bmk [--host H] -- <bmkgen.cli 参数…>    整体调用 create_bmk：在 H 上用 bmkgen 环境跑 python -m bmkgen.cli …
   ekit g1 -- <g1.sh 参数…>                     G1 真机跟人行走（只能在操作员的 Mac 上）
-  ekit pipeline bmk-eval --host H (--package P | --project Y) [--policy ref|a2a] [--filter RE] [--wait]
+  ekit pipeline bmk-eval --host H (--package P | --project Y) [--track A|B] [--a2a-config C] [--filter RE] [--wait]
   ekit sync-submodules [--push]                子模块跟进上游 main：逐个测试，通过才前进
 
 所有命令加 --dry-run 只打印将要执行的命令。
@@ -168,7 +168,7 @@ def cmd_pipeline(man: Manifest, runner: Runner, a) -> int:
         print("pipelines: bmk-eval")
         return 2
     rec = bmk_eval.run(man, runner, host=a.host, package=a.package or "", project=a.project or "", policy=a.policy,
-                       a2a_config=a.a2a_config or "", filter=a.filter, deadline_h=a.deadline_h,
+                       track=a.track, a2a_config=a.a2a_config or "", filter=a.filter, deadline_h=a.deadline_h,
                        max_parallel=a.max_parallel, baseline=a.baseline, wait=a.wait, poll_s=a.poll_s,
                        sync_code=None if a.no_sync else (lambda h: sync_code(man, runner, h)),
                        out_dir=REPO / "runs" / "pipelines")
@@ -215,8 +215,10 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument("--host", required=True)
     pl.add_argument("--package")
     pl.add_argument("--project")
-    pl.add_argument("--policy", default="ref", choices=("ref", "a2a"))
-    pl.add_argument("--a2a-config")
+    pl.add_argument("--policy", default="a2a", choices=("a2a",),
+                    help="eval packages are played by the model agent; reference solutions live in create_bmk")
+    pl.add_argument("--track", default="A", choices=("A", "B"), help="A = skill track (default), B = atomic control")
+    pl.add_argument("--a2a-config", help="Agent2Act config (A track default g2crsb90d_gemini4argon_skill.json)")
     pl.add_argument("--filter", default=".")
     pl.add_argument("--deadline-h", type=float, default=6.0)
     pl.add_argument("--max-parallel", type=int, default=0)
