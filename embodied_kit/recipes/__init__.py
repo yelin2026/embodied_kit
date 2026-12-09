@@ -47,7 +47,8 @@ def names() -> List[str]:
     return sorted(p.stem for p in RECIPE_DIR.glob("*.json"))
 
 
-def validate(r: Recipe) -> List[str]:
+def validate(r: Recipe, check_tools: bool = True) -> List[str]:
+    """check_tools=False：不加载工具包（g2 工具包需要 numpy / scipy；ekit 命令行只用标准库的 python3 时用）。"""
     problems = []
     if r.runtime not in RUNTIMES:
         problems.append(f"unknown runtime {r.runtime!r}")
@@ -56,7 +57,7 @@ def validate(r: Recipe) -> List[str]:
     except KeyError as e:
         problems.append(str(e))
     try:
-        for t in resolve(r.tools):
+        for t in (resolve(r.tools) if check_tools else []):
             if not t.applies_to(r.robot, r.runtime):
                 problems.append(f"tool {t.name} does not apply to {r.robot}/{r.runtime}")
     except KeyError as e:

@@ -177,7 +177,7 @@ def cmd_pipeline(man: Manifest, runner: Runner, a) -> int:
         return 2
     if a.recipe:                                   # 按菜谱选运行方式：Agent2Act 配置在 sim_self 的 g2_agent 子模块里
         r = recipes.load(a.recipe)
-        problems = recipes.validate(r)
+        problems = recipes.validate(r, check_tools=False)      # 命令行只有标准库；工具包由测试校验
         if problems or r.runtime not in A2A_RUNTIMES:
             print(f"recipe {r.name} cannot run in bmk-eval: {problems or r.runtime + ' is not an Agent2Act runtime'}")
             return 2
