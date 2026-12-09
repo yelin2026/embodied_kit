@@ -55,6 +55,8 @@ class Manifest:
         self.envs: Dict[str, dict] = raw["envs"]
         self.nested_submodules: Dict[str, List[str]] = {
             k: v for k, v in raw.get("nested_submodules", {}).items() if not k.startswith("_")}
+        self.nested_overrides: Dict[str, str] = {
+            k: v for k, v in raw.get("nested_overrides", {}).items() if not k.startswith("_")}
 
     def host(self, name: Optional[str]) -> Host:
         name = name or self.control_host
@@ -106,6 +108,9 @@ class Runner:
         if host.local and env:
             full_env = {**os.environ, **env}
         # errors=replace：远端输出可能被按字节截断（如 sim_self status 的 cut -c1-60 切开中文），不能因此崩
-        p = subprocess.run(cmd, cwd=(cwd or None) if host.local else None, env=full_env, text=True,
-                           encoding="utf-8", errors="replace", capture_output=capture, timeout=timeout)
+        try:
+            p = subprocess.run(cmd, cwd=(cwd or None) if host.local else None, env=full_env, text=True,
+                               encoding="utf-8", errors="replace", capture_output=capture, timeout=timeout)
+        except subprocess.TimeoutExpired:                    # 机器连不上 / 命令卡住：当作失败返回，不崩
+            return Result(cmd, 124, "", f"timed out after {timeout} s")
         return Result(cmd, p.returncode, p.stdout or "", p.stderr or "")

@@ -57,10 +57,21 @@ def test_recipes_validate(name):
     assert r.runnable == (RUNTIMES.get(r.runtime).status == "available")
 
 
-def test_only_step_policy_is_runnable_in_v0():
+def test_runnable_recipes_and_runtime_sidecars():
     runnable = {n for n in recipes.names() if recipes.load(n).runnable}
-    assert runnable == {"g2_a_track_gemini4", "g2_a_track_opus55"}
-    assert recipes.load("gemini4_hierarchical_g2").model["name"] == "gemini-4"
+    assert runnable == {"g2_a_track_gemini4", "g2_a_track_opus55", "gemini4_hierarchical_g2", "g2_code_policy_gemini4"}
+    assert recipes.load("gemini4_hierarchical_g2").runtime == "hierarchical"
+    assert recipes.load("g2_code_policy_gemini4").runtime == "code_policy"
+    for name in ("hierarchical", "code_policy"):
+        info = RUNTIMES.get(name)
+        assert info.status == "available" and info.lineage and info.sidecar_runtime == name
+
+
+def test_recipe_rejects_config_without_matching_sidecar():
+    r = recipes.load("gemini4_hierarchical_g2")
+    from dataclasses import replace
+    bad = replace(r, agent2act_config="configs/agent2act/g2crsb90d_gemini4argon_skill.json")   # 没有 .runtime.json
+    assert any("runtime.json" in p for p in recipes.validate(bad))
 
 
 # ---------------------------------------------------------------- 准入判据

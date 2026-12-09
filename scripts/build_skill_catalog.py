@@ -51,7 +51,7 @@ def build_catalog() -> dict:
         sid = md.parent.relative_to(KN / "skills").as_posix()
         if sid.startswith("g2/"):
             skills.append({"id": sid, "path": md.relative_to(KN).as_posix(), "robots": ["g2_crsb_90d"],
-                           "runtimes": ["step_policy", "hierarchical", "coding_agent"],
+                           "runtimes": ["step_policy", "hierarchical", "code_policy", "coding_agent"],
                            "source": "g2_agent/skills/instructions.py (scripts/gen_g2_skill_doc.py)",
                            "rendered": True})
         else:

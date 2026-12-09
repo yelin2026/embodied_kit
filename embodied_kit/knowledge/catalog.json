@@ -10,6 +10,7 @@
    "runtimes": [
     "step_policy",
     "hierarchical",
+    "code_policy",
     "coding_agent"
    ],
    "source": "g2_agent/skills/instructions.py (scripts/gen_g2_skill_doc.py)",

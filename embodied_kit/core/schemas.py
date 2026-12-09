@@ -209,7 +209,7 @@ class Observation:
 
 # ---------------------------------------------------------------- 工具
 
-RUNTIME_NAMES = ("step_policy", "hierarchical", "coding_agent", "controller", "vla_only")
+RUNTIME_NAMES = ("step_policy", "hierarchical", "code_policy", "coding_agent", "controller", "vla_only")
 
 
 def robot_matches(patterns: Sequence[str], robot: str) -> bool:

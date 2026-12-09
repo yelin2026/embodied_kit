@@ -100,6 +100,12 @@ def sync_code(man: Manifest, runner: Runner, h: Host) -> None:
                        timeout=1200)
         if not r.ok:
             raise SystemExit(f"init {parent}: {' '.join(subs)} failed: {r.err[-500:]}")
+    for nested, top in man.nested_overrides.items():               # 嵌套子模块改用开发包顶层固定的版本
+        src, dst = f"{ws.kit_root}/{top}", f"{ws.kit_root}/{nested}"
+        r = runner.run(ws, ["bash", "-c", f"git -C {dst} fetch -q {src} HEAD && git -C {dst} checkout -q FETCH_HEAD"],
+                       timeout=600)
+        if not r.ok:
+            raise SystemExit(f"override {nested} with {top} failed: {r.err[-500:]}")
     if h.local:
         return
     runner.run(h, ["mkdir", "-p", h.kit_root])
@@ -163,12 +169,21 @@ def cmd_g1(man: Manifest, runner: Runner, a) -> int:
 
 
 def cmd_pipeline(man: Manifest, runner: Runner, a) -> int:
+    from . import recipes
     from .pipelines import bmk_eval
+    from .runtimes import A2A_RUNTIMES
     if a.name != "bmk-eval":
         print("pipelines: bmk-eval")
         return 2
+    if a.recipe:                                   # 按菜谱选运行方式：Agent2Act 配置在 sim_self 的 g2_agent 子模块里
+        r = recipes.load(a.recipe)
+        problems = recipes.validate(r)
+        if problems or r.runtime not in A2A_RUNTIMES:
+            print(f"recipe {r.name} cannot run in bmk-eval: {problems or r.runtime + ' is not an Agent2Act runtime'}")
+            return 2
+        a.a2a_config, a.track = f"../../g2_agent/{r.agent2act_config}", "A"
     rec = bmk_eval.run(man, runner, host=a.host, package=a.package or "", project=a.project or "", policy=a.policy,
-                       track=a.track, a2a_config=a.a2a_config or "", followup=a.followup, filter=a.filter, deadline_h=a.deadline_h,
+                       track=a.track, a2a_config=a.a2a_config or "", followup=a.followup, gpus=a.gpus or "", filter=a.filter, deadline_h=a.deadline_h,
                        max_parallel=a.max_parallel, baseline=a.baseline, wait=a.wait, poll_s=a.poll_s,
                        sync_code=None if a.no_sync else (lambda h: sync_code(man, runner, h)),
                        out_dir=REPO / "runs" / "pipelines", resume=a.resume or "")
@@ -219,6 +234,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="eval packages are played by the model agent; reference solutions live in create_bmk")
     pl.add_argument("--track", default="A", choices=("A", "B"), help="A = skill track (default), B = atomic control")
     pl.add_argument("--a2a-config", help="Agent2Act config (A track default g2crsb90d_gemini4argon_skill.json)")
+    pl.add_argument("--recipe", help="pick the agent by recipe (embodied_kit/recipes/*.json), e.g. "
+                                     "gemini4_hierarchical_g2, g2_code_policy_gemini4; sets --a2a-config")
     pl.add_argument("--filter", default=".")
     pl.add_argument("--deadline-h", type=float, default=6.0)
     pl.add_argument("--max-parallel", type=int, default=0)
@@ -227,6 +244,7 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument("--poll-s", type=float, default=60.0)
     pl.add_argument("--no-sync", action="store_true", help="skip syncing the kit checkout to the sim host")
     pl.add_argument("--resume", metavar="RUN_ID", help="the batch is already running: only wait, judge and record")
+    pl.add_argument("--gpus", help='only these GPUs on the sim host, e.g. "0 3" (other sessions use the rest)')
     pl.add_argument("--followup", default="auto", choices=("auto", "0", "1"),
                     help="sim_self diagnostic follow-up batches after an A-track batch (auto = sim_self default)")
     pl.set_defaults(fn=cmd_pipeline)

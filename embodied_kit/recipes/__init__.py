@@ -12,7 +12,7 @@ from typing import Any, Dict, List
 
 from .. import knowledge
 from ..embodiments import load_spec
-from ..runtimes import RUNTIMES
+from ..runtimes import A2A_RUNTIMES, RUNTIMES
 from ..tools import resolve
 from ..upstream import g2_root
 
@@ -68,9 +68,16 @@ def validate(r: Recipe) -> List[str]:
                 problems.append(f"skill doc {s} does not apply to {r.robot}/{r.runtime}")
         except KeyError as e:
             problems.append(str(e))
-    if r.runtime == "step_policy":
-        if not r.agent2act_config:
-            problems.append("step_policy needs agent2act_config")
-        elif not (g2_root() / r.agent2act_config).exists():
+    if r.runtime in A2A_RUNTIMES:
+        cfg = g2_root() / r.agent2act_config if r.agent2act_config else None
+        if cfg is None:
+            problems.append(f"{r.runtime} needs agent2act_config")
+        elif not cfg.exists():
             problems.append(f"agent2act_config {r.agent2act_config} not found under {g2_root()}")
+        else:
+            side = cfg.with_name(cfg.stem + ".runtime.json")
+            want = RUNTIMES.get(r.runtime).sidecar_runtime
+            got = json.loads(side.read_text())["runtime"] if side.exists() else ""
+            if got != want:
+                problems.append(f"{cfg.name}: .runtime.json says {got or 'nothing'}, recipe runtime needs {want or 'none'}")
     return problems

@@ -5,6 +5,10 @@
   "_doc": "子模块自己的子模块中，运行时要用到的（同步前在控制机上初始化）。sim_self 的 genie_sim_maxinsights 不在此列：站点配置用各机器上共享的 genie_sim",
   "maxinsights_sim_self": ["g2_agent", "unitree_g1_loco"]
  },
+ "nested_overrides": {
+  "_doc": "开发包检出里，子模块的子模块改用开发包顶层固定的版本（从本地顶层检出取，未推送的提交也行）。只改开发包自己那份 sim_self，不影响别人的检出；sim_self 每批记 G2_AGENT_VERSION",
+  "maxinsights_sim_self/g2_agent": "g2_agent"
+ },
  "hosts": {
   "ws": {
    "ssh": null,
@@ -19,14 +23,6 @@
    "sim_root": "/mnt/training/robot_learning/users/yelin/sim/bmk",
    "roles": ["light", "bmkgen", "sim"],
    "notes": "4 卡 devbox，宿主机模式（geniesim4 rootfs 在 CPFS）"
-  },
-  "mm-dev4b": {
-   "ssh": "mm-dev4b",
-   "kit_root": "/mnt/training/robot_learning/users/yelin/sim/codes/embodied_kit",
-   "sim_site": "mm-dev4",
-   "sim_root": "/mnt/training/robot_learning/users/yelin/sim/bmk",
-   "roles": ["light", "bmkgen", "sim"],
-   "notes": "4 卡 devbox，与 mm-dev4 共用 CPFS 和站点配置"
   },
   "mm-dev8": {
    "ssh": "mm-dev8",

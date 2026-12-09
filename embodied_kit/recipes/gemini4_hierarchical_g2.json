@@ -1,12 +1,12 @@
 {
- "_doc": "v2（计划中）：Gemini-4 做高层规划与进度判断，下层是 g2 原子技能；VLA 工具过准入后才加入 tools",
+ "_doc": "分层规划-执行（Gemini Robotics-ER / Hi Robot / AgentVLA 的模式）：Gemini 4 拆子任务、看图核验，A 轨规划器用原子技能执行。评测：ekit pipeline bmk-eval --recipe gemini4_hierarchical_g2",
  "name": "gemini4_hierarchical_g2",
- "description": "Hierarchical planner-executor on G2: Gemini-4 plans and tracks progress, atomic skills execute",
+ "description": "Hierarchical planner-executor on G2: Gemini 4 plans subtasks and verifies them, the A-track planner executes with atomic skills",
  "runtime": "hierarchical",
  "robot": "g2_crsb_90d",
  "tools": ["g2.*"],
  "skills": ["g2/robot-interface"],
- "model": {"provider": "gemini", "name": "gemini-4", "role": "planner"},
- "agent2act_config": "",
+ "model": {"provider": "gemini", "name": "gemini-4-argon", "role": "planner + executor"},
+ "agent2act_config": "configs/agent2act/g2crsb90d_gemini4argon_hier_skill.json",
  "learning": {}
 }

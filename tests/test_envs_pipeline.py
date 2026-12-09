@@ -17,7 +17,7 @@ def man():
 def test_manifest_hosts_and_envs(man):
     assert man.host(None).name == man.control_host == "ws" and man.host("ws").local
     sims = man.sim_hosts()
-    assert {h.name for h in sims} == {"mm-dev4", "mm-dev4b", "mm-dev8"}
+    assert {h.name for h in sims} == {"mm-dev4", "mm-dev8", "mm-dev8"}
     for h in sims:
         assert h.ssh and h.sim_site and h.sim_root and h.kit_root
     assert man.python("light", man.host("ws")).startswith("/home/yelin/codes/venvs/")
@@ -28,19 +28,19 @@ def test_manifest_hosts_and_envs(man):
 
 
 def test_remote_command_quotes_for_ssh(man):
-    h = man.host("mm-dev4b")
+    h = man.host("mm-dev8")
     cmd = remote_command(h, ["bash", "tools/bmk.sh", "run", "2026-12-08 18:00", "open_mw$"], cwd="/a b",
                          env={"BMK_SITE": "mm-dev4", "MANIFEST": "configs/x y.json"})
-    assert cmd[:5] == ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15"] and cmd[5] == "mm-dev4b"
+    assert cmd[:5] == ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15"] and cmd[5] == "mm-dev8"
     assert cmd[6] == ("cd '/a b' && BMK_SITE=mm-dev4 MANIFEST='configs/x y.json' "
                       "bash tools/bmk.sh run '2026-12-08 18:00' 'open_mw$'")
     assert remote_command(man.host("ws"), ["ls"]) == ["ls"]
 
 
 def test_cli_dry_run_dispatch(capsys):
-    assert cli.main(["--dry-run", "sim", "--host", "mm-dev4b", "--", "status"]) == 0
+    assert cli.main(["--dry-run", "sim", "--host", "mm-dev8", "--", "status"]) == 0
     out = capsys.readouterr().out
-    assert "ssh" in out and "mm-dev4b" in out and "BMK_SITE=mm-dev4" in out and "maxinsights_sim_self" in out
+    assert "ssh" in out and "mm-dev8" in out and "BMK_SITE=mm-dev4" in out and "maxinsights_sim_self" in out
     assert cli.main(["--dry-run", "bmk", "--", "status", "projects/x.yaml"]) == 0
     out = capsys.readouterr().out
     assert "create_bmk/.venv/bin/python" in out and "bmkgen.cli status projects/x.yaml" in out
@@ -50,12 +50,23 @@ def test_cli_dry_run_dispatch(capsys):
 
 def test_setup_inits_nested_submodules_before_sync(capsys, man):
     assert man.nested_submodules == {"maxinsights_sim_self": ["g2_agent", "unitree_g1_loco"]}
+    assert man.nested_overrides == {"maxinsights_sim_self/g2_agent": "g2_agent"}
     r = Runner(dry_run=True)
     cli.sync_code(man, r, man.host("mm-dev4"))
     joined = [" ".join(c) for c in r.log]
     assert "submodule update --init -q g2_agent unitree_g1_loco" in joined[0]
+    assert "maxinsights_sim_self/g2_agent fetch -q /home/yelin/codes/embodied_kit/g2_agent HEAD" in joined[1]
     assert joined[-1].startswith("rsync -a --delete") and "mm-dev4:" in joined[-1]
     assert "--exclude=/maxinsights_sim_self/configs/bmkgen" in joined[-1]
+
+
+@pytest.mark.parametrize("recipe,cfg", [("gemini4_hierarchical_g2", "g2crsb90d_gemini4argon_hier_skill.json"),
+                                        ("g2_code_policy_gemini4", "g2crsb90d_gemini4argon_cap_skill.json")])
+def test_pipeline_recipe_selects_runtime_config(capsys, recipe, cfg):
+    assert cli.main(["--dry-run", "pipeline", "bmk-eval", "--host", "mm-dev8", "--package",
+                     "/p/eval_package_x.tar.gz", "--recipe", recipe, "--no-sync"]) == 0
+    out = capsys.readouterr().out
+    assert f"A2A_CONFIG=../../g2_agent/configs/agent2act/{cfg}" in out and "TRACK=A" in out
 
 
 def test_cli_sim_refuses_non_sim_host():
@@ -100,16 +111,16 @@ class FakeRunner(Runner):
 def test_pipeline_end_to_end_with_fake_runner(man, tmp_path):
     r = FakeRunner(status_rounds=2, success=1, episodes=1)
     synced = []
-    rec = bmk_eval.run(man, r, host="mm-dev4b", package="/pk/eval_package_nine_art_mw_g2m.tar.gz", filter="l0$",
+    rec = bmk_eval.run(man, r, host="mm-dev8", package="/pk/eval_package_nine_art_mw_g2m.tar.gz", filter="l0$",
                        wait=True, poll_s=0, sync_code=synced.append, out_dir=tmp_path)
-    assert [h.name for h in synced] == ["mm-dev4b"]
+    assert [h.name for h in synced] == ["mm-dev8"]
     assert rec.manifest == "configs/bmkgen/nine_art_mw_g2m/manifest.json"
     assert rec.run_id == FakeRunner.RID
     assert (rec.episodes, rec.finished, rec.success, rec.abandoned) == (1, 1, 1, 0)
     assert rec.report == "/sim/report/r1/report/five_layer/index.html"
     assert rec.gate["verdict"] == "insufficient"          # 1 个回合远少于准入要求的 50
     joined = [" ".join(c) for c in r.log]
-    assert any("rsync -a /pk/eval_package_nine_art_mw_g2m.tar.gz mm-dev4b:" in j for j in joined)
+    assert any("rsync -a /pk/eval_package_nine_art_mw_g2m.tar.gz mm-dev8:" in j for j in joined)
     assert any("bmk.sh proxy" in j for j in joined)
     run_cmd = next(j for j in joined if "bmk.sh run" in j)
     for part in ("POLICY=a2a", "TRACK=A", "A2A_CONFIG=g2crsb90d_gemini4argon_skill.json",
@@ -133,14 +144,14 @@ def test_pipeline_track_b_uses_given_config_without_track_flag(man):
 def test_pipeline_stops_waiting_when_batch_exits_with_abandoned_episodes(man):
     """12-08 实机：回合起不来被放弃时，跑完数永远小于回合数；批量脚本退出就该结束等待。"""
     r = FakeRunner(status_rounds=2, success=0, episodes=1, finished=0)
-    rec = bmk_eval.run(man, r, host="mm-dev4b", package="/pk/eval_package_x.tar.gz", wait=True, poll_s=0)
+    rec = bmk_eval.run(man, r, host="mm-dev8", package="/pk/eval_package_x.tar.gz", wait=True, poll_s=0)
     assert (rec.episodes, rec.finished, rec.abandoned) == (1, 0, 1)
     assert rec.gate == {} and r.status_calls == 2
 
 
 def test_pipeline_resume_only_waits(man):
     r = FakeRunner(status_rounds=1, success=1, episodes=1)
-    rec = bmk_eval.run(man, r, host="mm-dev4b", resume=FakeRunner.RID, wait=True, poll_s=0)
+    rec = bmk_eval.run(man, r, host="mm-dev8", resume=FakeRunner.RID, wait=True, poll_s=0)
     joined = [" ".join(c) for c in r.log]
     assert not any("install-bmk" in j or "bmk.sh run" in j or "rsync" in j for j in joined)
     assert (rec.run_id, rec.finished, rec.success) == (FakeRunner.RID, 1, 1)
@@ -191,3 +202,9 @@ def test_every_submodule_tracks_a_branch():
     text = gm.read_text()
     assert text.count("branch = ") == text.count("[submodule ")
     assert "branch = humanoid-arena/container" in text and "branch = humanoid-dex1-gripper" in text
+
+
+def test_runner_turns_timeouts_into_failures(man):
+    """12-09：mm-dev4b 释放后 ssh 卡住，ekit hosts 直接崩；超时应当是一条失败结果。"""
+    r = Runner().run(man.host("ws"), ["sleep", "5"], timeout=0.2)
+    assert r.code == 124 and "timed out" in r.err

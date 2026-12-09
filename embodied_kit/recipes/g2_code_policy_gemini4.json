@@ -1,0 +1,12 @@
+{
+ "_doc": "代码生成（Code as Policies / ProgPrompt 的模式）：Gemini 4 写调用原子技能的程序，point / check 走视觉模型，出错重写。评测：ekit pipeline bmk-eval --recipe g2_code_policy_gemini4",
+ "name": "g2_code_policy_gemini4",
+ "description": "Code-as-policies on G2: Gemini 4 writes a program over atomic skills and rewrites it on errors",
+ "runtime": "code_policy",
+ "robot": "g2_crsb_90d",
+ "tools": ["g2.*"],
+ "skills": ["g2/robot-interface"],
+ "model": {"provider": "gemini", "name": "gemini-4-argon", "role": "program writer + vision"},
+ "agent2act_config": "configs/agent2act/g2crsb90d_gemini4argon_cap_skill.json",
+ "learning": {}
+}
