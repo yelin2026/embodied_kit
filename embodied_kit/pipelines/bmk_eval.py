@@ -173,25 +173,34 @@ def _wait_and_judge(man: Manifest, runner: Runner, h: Host, rec: Record, baselin
     if wait and not runner.dry_run:
         t_end = time.time() + timeout_h * 3600
         py = man.python("light", h)
-        while True:
+
+        def count() -> bool:
             # 自己数（bmk.sh status 不认评测包的 bmkgen_* 回合目录）
             r = runner.run(h, [py, "-m", "embodied_kit.pipelines.episode_count", f"{h.sim_root}/out/{rec.run_id}"],
                            cwd=h.kit_root)
-            st = None
             try:
                 c = json.loads(r.out.strip().splitlines()[-1]) if r.ok and r.out.strip() else None
             except ValueError:
                 c = None
-            if c is not None:
-                st = (c["episodes"], c["finished"], c["success"])
-                rec.episodes, rec.finished, rec.success = st
-                rec.per_episode = c["per_episode"]
-            # [p] 让模式不匹配 ssh 远端 shell 自己的命令行（否则 pgrep 永远找到它）
-            batch_alive = runner.run(h, ["pgrep", "-f", f"[p]110_a2a_batch.sh {rec.run_id}"]).ok
-            if st and not batch_alive:          # 批量脚本退出 = 这批结束（含放弃的回合），报告已在它退出前出完
+            if c is None:
+                return False
+            rec.episodes, rec.finished, rec.success = c["episodes"], c["finished"], c["success"]
+            rec.per_episode = c["per_episode"]
+            return True
+
+        while True:
+            count()
+            # [p] 让模式不匹配 ssh 远端 shell 自己的命令行（否则 pgrep 永远找到它）。
+            # 只有 pgrep 明确"没有这个进程"（退出码 1）才算结束；ssh 失败（255，如连接复用被拒）不算（12-09 实跑）
+            alive = runner.run(h, ["pgrep", "-f", f"[p]110_a2a_batch.sh {rec.run_id}"]).code
+            if alive == 1:                      # 批量脚本退出 = 这批结束（含放弃的回合），报告已在它退出前出完
+                for _ in range(5):              # 退出之后再数一次：拿到最后一个回合的 end_epoch 与判定
+                    if count():
+                        break
+                    time.sleep(min(poll_s, 10))
                 break
             if time.time() > t_end:
-                _step(rec, "wait_timeout", status=st)
+                _step(rec, "wait_timeout", episodes=rec.episodes, finished=rec.finished)
                 break
             time.sleep(poll_s)
         log = runner.run(h, ["bash", "-c", f"tail -50 {shlex.quote(h.sim_root)}/out/{rec.run_id}/batch.log"])

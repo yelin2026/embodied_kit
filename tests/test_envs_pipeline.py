@@ -208,3 +208,23 @@ def test_runner_turns_timeouts_into_failures(man):
     """12-09：mm-dev4b 释放后 ssh 卡住，ekit hosts 直接崩；超时应当是一条失败结果。"""
     r = Runner().run(man.host("ws"), ["sleep", "5"], timeout=0.2)
     assert r.code == 124 and "timed out" in r.err
+
+
+def test_pipeline_keeps_waiting_when_ssh_fails(man):
+    """12-09 实跑：pgrep 经 ssh 失败（255，连接复用被拒）被当成批次已退出，提前停等、漏记成功。"""
+
+    class Flaky(FakeRunner):
+        def __init__(self):
+            super().__init__(status_rounds=3, success=1, episodes=1)
+            self.pgrep_calls = 0
+
+        def run(self, host, argv, cwd="", env=None, capture=True, timeout=None):
+            if argv[0] == "pgrep":
+                self.pgrep_calls += 1
+                if self.pgrep_calls == 1:
+                    return Result(remote_command(host, argv), 255, "", "mux_client_request_session: refused")
+            return super().run(host, argv, cwd, env, capture, timeout)
+
+    r = Flaky()
+    rec = bmk_eval.run(man, r, host="mm-dev4", resume=FakeRunner.RID, wait=True, poll_s=0)
+    assert (rec.finished, rec.success) == (1, 1) and r.pgrep_calls >= 2
