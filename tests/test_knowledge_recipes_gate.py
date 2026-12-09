@@ -17,6 +17,13 @@ def test_catalog_paths_exist_and_cover_all_skill_files():
         assert frontmatter(s.text()).get("name"), s.id
 
 
+def test_rax_skills_registered_in_place_from_the_fork_submodule():
+    rax = [s for s in load_catalog() if s.id.startswith("rax/")]
+    assert len(rax) == 9 and all(s.external and s.path.startswith("third_party/rax/agent_skills/") for s in rax)
+    assert not any("/control/" in s.path for s in rax)              # RoboDojo / BEHAVIOR 专用层不登记
+    assert not (KNOWLEDGE_DIR / "skills" / "rax").exists()           # 不再保留复制件
+
+
 def test_robot_team_skill_only_robot_skills_registered():
     ids = {s.id for s in load_catalog()}
     assert "robot_team/g1-follow-person" in ids

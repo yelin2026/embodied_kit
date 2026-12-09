@@ -18,3 +18,15 @@
 	path = robot_team_skill
 	url = git@github.com:max-insights/robot-team-skill.git
 	branch = main
+[submodule "third_party/rax"]
+	path = third_party/rax
+	url = git@github.com:yelin2026/rax.git
+	branch = main
+[submodule "third_party/rax-humanoid-arena"]
+	path = third_party/rax-humanoid-arena
+	url = git@github.com:yelin2026/rax.git
+	branch = humanoid-arena/container
+[submodule "third_party/rax-humanoid-arena-dex1"]
+	path = third_party/rax-humanoid-arena-dex1
+	url = git@github.com:yelin2026/rax.git
+	branch = humanoid-dex1-gripper

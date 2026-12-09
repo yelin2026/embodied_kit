@@ -1,15 +1,22 @@
 {
  "rax": {
-  "url": "https://github.com/robot-agent-exploration/rax.git",
-  "commit": "16e75db0d0258a4870935d0c4b2402ab618db11d",
-  "vendored": [
-   "agent_skills/task",
-   "agent_skills/coordination",
-   "agent_skills/perception/common",
-   "agent_skills/auto-research",
-   "agent_blocks"
-  ],
-  "to": "embodied_kit/knowledge/skills/rax",
-  "license": "Apache-2.0 (third_party/rax)"
+  "upstream": "https://github.com/robot-agent-exploration/rax.git",
+  "fork": "git@github.com:yelin2026/rax.git",
+  "license": "Apache-2.0 (copies in third_party/licenses/rax)",
+  "submodules": {
+   "third_party/rax": {
+    "branch": "main",
+    "base_upstream": "robodojo-behavior/native 16e75db"
+   },
+   "third_party/rax-humanoid-arena": {
+    "branch": "humanoid-arena/container",
+    "base_upstream": "humanoid-arena/container e81a6e1"
+   },
+   "third_party/rax-humanoid-arena-dex1": {
+    "branch": "humanoid-dex1-gripper",
+    "base_upstream": "humanoid-arena/container e81a6e1"
+   }
+  },
+  "note": "submodule commits are the pins; skill docs registered in place by scripts/build_skill_catalog.py"
  }
 }

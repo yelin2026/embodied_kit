@@ -30,15 +30,16 @@ while read -r key path; do
   echo "-- $name ${old:0:7} -> ${new:0:7} ($(git -C "$path" rev-list --count "$old..$new" 2>/dev/null || echo ?) commits)"
   git -C "$path" checkout -q "$new"
   [ "$name" = g2_agent ] && "$PY" scripts/gen_g2_skill_doc.py >/dev/null
+  "$PY" scripts/build_skill_catalog.py >/dev/null          # 子模块里的技能文档可能增删
   if "$PY" -m pytest -q -x >"runs/sync/pytest_$name.log" 2>&1; then
-    git add "$path" embodied_kit/knowledge/skills/g2
+    git add "$path" embodied_kit/knowledge/skills/g2 embodied_kit/knowledge/catalog.json
     moved+=("$name ${new:0:7}")
     echo "   tests pass: keep ${new:0:7}"
   else
     echo "   tests FAIL: stay at ${old:0:7} (runs/sync/pytest_$name.log):"
     tail -5 "runs/sync/pytest_$name.log" | sed 's/^/     /'
     git -C "$path" checkout -q "$old"
-    [ "$name" = g2_agent ] && { "$PY" scripts/gen_g2_skill_doc.py >/dev/null; git checkout -q -- embodied_kit/knowledge/skills/g2; }
+    git checkout -q -- embodied_kit/knowledge/skills/g2 embodied_kit/knowledge/catalog.json
     failed+=("$name ${new:0:7}: tests fail")
   fi
 done < <(git config -f .gitmodules --get-regexp 'submodule\..*\.path')

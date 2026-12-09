@@ -1,10 +1,12 @@
 embodied_kit
 
-This repository includes material from third parties:
+This repository references third-party code as git submodules (not copied):
 
-- RAX (https://github.com/robot-agent-exploration/rax), Apache License 2.0.
-  Vendored skill documents under embodied_kit/knowledge/skills/rax/ (unmodified).
-  See third_party/rax/LICENSE and third_party/rax/NOTICE; the vendored commit is in dependencies.lock.json.
+- RAX (https://github.com/robot-agent-exploration/rax), Apache License 2.0, through the private fork
+  github.com/yelin2026/rax: third_party/rax (branch main = rax native + our changes),
+  third_party/rax-humanoid-arena (branch humanoid-arena/container), third_party/rax-humanoid-arena-dex1
+  (branch humanoid-dex1-gripper). License and NOTICE copies: third_party/licenses/rax/.
+  embodied_kit/knowledge/catalog.json registers some of its skill documents in place.
 
 Robot specs under embodied_kit/embodiments/specs/ hold joint names and limits read from URDFs
 (AgiBot G2_crsB_90D via genie_sim; Unitree G1 29-DoF with Dex3 via cuRobo's asset copy, BSD-3-Clause).

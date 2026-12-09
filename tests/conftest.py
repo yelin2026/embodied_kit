@@ -28,4 +28,7 @@ SUBMODULES = {
     "create_bmk": "yelin2026/generative-sim-bmk",
     "unitree_g1_loco": "yelin2026/unitree_g1_loco",
     "robot_team_skill": "max-insights/robot-team-skill",
+    "third_party/rax": "yelin2026/rax",
+    "third_party/rax-humanoid-arena": "yelin2026/rax",
+    "third_party/rax-humanoid-arena-dex1": "yelin2026/rax",
 }

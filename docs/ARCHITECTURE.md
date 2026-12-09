@@ -10,7 +10,7 @@
 | L4 大脑 | `embodied_kit/runtimes/` | step_policy 可运行（Agent2Act，即 A 轨）；coding_agent、controller（v1），hierarchical、vla_only（v2）已登记 |
 | L5 学习闭环 | `embodied_kit/learning/` | 准入判据；探索 / 提炼 / 上架在 v3 |
 | L6 评测与数据 | 外部：maxinsights_sim_self、create_bmk | sim_self 直接以子模块使用 g2_agent，调用逻辑不变；契约测试守护开发包对 g2_agent 的假设 |
-| 上游仓库 | 子模块 `g2_agent/`、`maxinsights_sim_self/`、`create_bmk/`、`unitree_g1_loco/`、`robot_team_skill/`（各自固定提交号） | 照旧在各自仓库开发；`scripts/update_submodule.sh <名字>` 更新提交号 |
+| 上游仓库 | 子模块 `g2_agent/`、`maxinsights_sim_self/`、`create_bmk/`、`unitree_g1_loco/`、`robot_team_skill/`，第三方 `third_party/rax*`（yelin2026/rax 私有 fork 的三个分支）（各自固定提交号） | 照旧在各自仓库开发；`scripts/update_submodule.sh <名字>` 更新提交号 |
 | 菜谱 | `embodied_kit/recipes/` | A 轨 Gemini 4 / Opus 5.5（可运行）；Gemini-4 分层、rax 编码 agent（计划中） |
 
 ## 环境与跨模块调用

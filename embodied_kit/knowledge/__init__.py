@@ -2,10 +2,11 @@
 
 - skills/g2/robot-interface/SKILL.md：由 scripts/gen_g2_skill_doc.py 从 g2_agent 子模块的 skills/instructions.py
   生成。instructions.py 是唯一来源（保证 A 轨提示词逐字不变），测试检查两者一致。
-- skills/rax/...：rax 的通用技能原样引入（Apache-2.0，见 third_party/rax/）。它们是 Jinja 模板，
-  渲染由 v1 的 workspace 生成器负责；目录里标明 rendered=false。
-- 外部（external）：robot_team_skill 子模块里与机器人有关的 skill（g1-follow-person），原地登记不复制。
-  同仓库的 cloud-lab-access、git-account-routing 是开发运维用的，不登记（agent 在沙箱里，不该碰主机和凭据）。
+- 外部（external，子模块里原地登记，不复制）：
+  rax 的通用技能（third_party/rax = yelin2026/rax main 的 agent_skills/ 里 task、coordination、perception/common、
+  auto-research 四层，Apache-2.0）。它们是 Jinja 模板，渲染由 v1 的 workspace 生成器负责，目录里标明 rendered=false；
+  robot_team_skill 里与机器人有关的 g1-follow-person。同仓库的 cloud-lab-access、git-account-routing 是开发运维用的，
+  不登记（agent 在沙箱里，不该碰主机和凭据）。目录由 scripts/build_skill_catalog.py 生成。
 """
 from __future__ import annotations
 

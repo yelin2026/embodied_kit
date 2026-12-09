@@ -184,9 +184,10 @@ def test_episode_count_reads_batch_files(tmp_path):
     assert count(str(tmp_path / "missing"))["episodes"] == 0
 
 
-def test_submodules_track_main():
+def test_every_submodule_tracks_a_branch():
     gm = (ROOT / ".gitmodules")
     if not gm.exists():
         pytest.skip("not a git checkout")
     text = gm.read_text()
-    assert text.count("branch = main") == text.count("[submodule ")
+    assert text.count("branch = ") == text.count("[submodule ")
+    assert "branch = humanoid-arena/container" in text and "branch = humanoid-dex1-gripper" in text
