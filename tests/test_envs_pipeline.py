@@ -146,7 +146,7 @@ def test_pipeline_stops_waiting_when_batch_exits_with_abandoned_episodes(man):
     r = FakeRunner(status_rounds=2, success=0, episodes=1, finished=0)
     rec = bmk_eval.run(man, r, host="mm-dev8", package="/pk/eval_package_x.tar.gz", wait=True, poll_s=0)
     assert (rec.episodes, rec.finished, rec.abandoned) == (1, 0, 1)
-    assert rec.gate == {} and r.status_calls == 2
+    assert rec.gate == {} and r.status_calls == 3          # 批次退出后再数一次
 
 
 def test_pipeline_resume_only_waits(man):
